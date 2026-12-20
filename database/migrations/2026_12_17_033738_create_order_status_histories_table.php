@@ -17,6 +17,7 @@ return new class extends Migration
             $table->foreignId('user_id')->nullable('users')->nullOnDelete();
             $table->string('previous_status', 30)->nullable();
             $table->string('new_status', 30);
+            $table->text('notes')->nullable();
             $table->timestamp('changed_at')->userCurrent();
             $table->timestamps();
 
