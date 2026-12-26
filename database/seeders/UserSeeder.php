@@ -53,8 +53,8 @@ class UserSeeder extends Seeder
 
         foreach ($users as $user) {
             User::updateOrCreate(
-                ['amil' => $user['email']],
-                array_image($user, [
+                ['email' => $user['email']],
+                array_merge($user, [
                     'email_verified_at' => now(),
                     'is_active' => true,
                 ])

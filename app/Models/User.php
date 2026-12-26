@@ -50,6 +50,17 @@ class User extends Authenticatable
         ];
     }
 
+    public function dashboardRoute(): string
+    {
+        return match ($this->role?->slug) {
+            'admin' => 'admin.dashboard',
+            'kasir' => 'kasir.dashboard',
+            'dapur' => 'dapur.dashboard',
+            'pembeli' => 'pembeli.dashboard',
+            default => abort(403, 'Role pengguna tidak dikenali.'),
+        };
+    }
+
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);
