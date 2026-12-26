@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\MasterDataCsvController;
 use App\Http\Controllers\ProductController;
@@ -16,6 +17,8 @@ Route::middleware(['auth', 'role:admin'])
     ->prefix('admin/master')
     ->name('admin.master.')
     ->group(function () {
+        Route::get('dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+
         Route::resource('categories', CategoryController::class)->except(['show']);
         Route::resource('products', ProductController::class)->except(['show']);
         Route::resource('promotions', PromotionController::class)->except(['show']);
@@ -31,6 +34,5 @@ Route::middleware(['auth', 'role:admin'])
 
             Route::get('promotions/export', [MasterDataCsvController::class, 'exportPromotions'])->name('promotions.export');
             Route::get('users/export', [MasterDataCsvController::class, 'exportUsers'])->name('users.export');
-            Route::get('dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
         });
     });
