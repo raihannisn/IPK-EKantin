@@ -2,8 +2,8 @@
 
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ProductController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PromotionController;
+use Illuminate\Support\Facades\Route;
 
 // Katalog read-only untuk Pembeli / FE
 Route::get('/catalog/products', [ProductController::class, 'catalog'])->name('catalog.products.index');
@@ -16,4 +16,5 @@ Route::middleware(['auth', 'role:admin'])
     ->group(function () {
         Route::resource('categories', CategoryController::class)->except(['show']);
         Route::resource('products', ProductController::class)->except(['show']);
+        Route::resource('promotions', PromotionController::class)->except(['show']);
     });
