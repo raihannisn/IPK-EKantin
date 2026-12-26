@@ -31,5 +31,6 @@ Route::middleware(['auth', 'role:admin'])
 
             Route::get('promotions/export', [MasterDataCsvController::class, 'exportPromotions'])->name('promotions.export');
             Route::get('users/export', [MasterDataCsvController::class, 'exportUsers'])->name('users.export');
+            Route::get('dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
         });
     });
