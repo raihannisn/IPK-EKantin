@@ -44,4 +44,20 @@
             </x-primary-button>
         </div>
     </form>
+
+    <div class="mt-6">
+        <div class="relative">
+            <div class="absolute inset-0 flex items-center">
+                <div class="w-full border-t border-gray-300"></div>
+            </div>
+            <div class="relative flex justify-center text-sm">
+                <span class="bg-white px-2 text-gray-500">Atau masuk dengan</span>
+            </div>
+        </div>
+
+        <a href="{{ route('auth.google') }}"
+           class="mt-4 w-full inline-flex justify-center items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
+            Login dengan Google
+        </a>
+    </div>
 </x-guest-layout>

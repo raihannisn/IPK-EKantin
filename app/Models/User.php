@@ -20,6 +20,7 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     protected $fillable = [
+        'google_id',
         'role_id',
         'name',
         'username',
@@ -49,6 +50,8 @@ class User extends Authenticatable
             'is_active' => 'boolean',
         ];
     }
+
+    
 
     public function dashboardRoute(): string
     {
