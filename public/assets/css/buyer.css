@@ -89,7 +89,7 @@
 .qty-ipk__btn:hover { color: var(--ipk-text); }
 .qty-ipk__value { min-width: 1.2ch; text-align: center; font-weight: 600; }
 
-/* ===== ITEM MINI (favorit) ===== */
+/* ITEM MINI (favorit) */
 .mini-item { align-items: center; color: var(--ipk-text); text-decoration: none; }
 .mini-item:last-child { margin-bottom: 0; }
 .mini-item:hover { color: var(--ipk-text); border-color: var(--ipk-primary); }
@@ -97,7 +97,7 @@
 .mini-item__rating { align-self: flex-start; font-size: .75rem; font-weight: 700; }
 .mini-item__rating i { color: var(--ipk-star); }
 
-/* ===== KARTU KANTIN ===== */
+/* KARTU KANTIN */
 .kantin-card {
     display: flex;
     min-height: 165px;
@@ -117,3 +117,61 @@
     .kantin-card { flex-direction: column; }
     .kantin-card__media { flex-basis: 140px; }
 }
+
+/*  HEADER KANTIN (halaman Menu Kantin)  */
+.kantin-head {
+    display: flex;
+    gap: 1.5rem;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    background: var(--ipk-surface);
+    border-radius: var(--ipk-radius-md);
+    box-shadow: var(--ipk-shadow-soft);
+}
+.kantin-head__media { flex: 0 0 280px; height: 180px; background: var(--ipk-placeholder); border-radius: var(--ipk-radius-sm); overflow: hidden; }
+.kantin-head__media img { width: 100%; height: 100%; object-fit: cover; }
+.kantin-head__body { flex: 1; display: flex; flex-direction: column; gap: .5rem; }
+.kantin-head__name { margin: 0; font-size: var(--ipk-fs-title); font-weight: 700; color: var(--ipk-heading); }
+.kantin-head__rating { font-weight: 700; }
+.kantin-head__rating i { color: var(--ipk-star); }
+.kantin-head__actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: auto; }
+@media (max-width: 767.98px) {
+    .kantin-head { flex-direction: column; }
+    .kantin-head__media { flex-basis: auto; width: 100%; }
+}
+
+/*  TOMBOL KERANJANG MELAYANG */
+.cart-fab {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    z-index: 1030;
+    width: 60px;
+    height: 60px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ipk-gradient);
+    color: #fff;
+    font-size: 1.6rem;
+    box-shadow: var(--ipk-shadow);
+}
+.cart-fab:hover { filter: brightness(1.08); }
+.cart-fab__badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 5px;
+    display: grid;
+    place-items: center;
+    border-radius: var(--ipk-radius-pill);
+    background: var(--ipk-danger);
+    font-size: .7rem;
+    font-weight: 700;
+}
+
+/* Keranjang di dalam popup: tanpa kartu & judul ganda */
+.cart-panel--bare { padding: 0; background: none; box-shadow: none; }

@@ -1,11 +1,13 @@
-@props(['items' => [], 'checkoutUrl' => '#'])
+@props(['items' => [], 'checkoutUrl' => '#', 'bare' => false])
 
 @php
     $subtotal = collect($items)->sum(fn ($i) => $i['harga'] * $i['qty']);
 @endphp
 
-<section class="card-ipk cart-panel" data-cart>
-    <h2 class="card-ipk__title mb-3"><i class="bi bi-cart2"></i> Pesanan Kamu</h2>
+<section class="{{ $bare ? 'cart-panel--bare' : 'card-ipk cart-panel' }}" data-cart>
+    @unless ($bare)
+        <h2 class="card-ipk__title mb-3"><i class="bi bi-cart2"></i> Pesanan Kamu</h2>
+    @endunless
 
     @forelse ($items as $item)
         <div class="cart-item" data-cart-item data-price="{{ $item['harga'] }}">

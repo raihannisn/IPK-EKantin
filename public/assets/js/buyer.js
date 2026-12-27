@@ -1,6 +1,6 @@
 const rupiah = (angka) => 'Rp' + Number(angka).toLocaleString('id-ID');
 
-// Hitung ulang harga per baris dan subtotal di dalam satu panel keranjang
+
 function hitungKeranjang(panel) {
     let subtotal = 0;
 
@@ -19,7 +19,7 @@ function hitungKeranjang(panel) {
     if (out) out.textContent = rupiah(subtotal);
 }
 
-// Tombol - dan + pada .qty-ipk (satu listener untuk semua halaman)
+
 document.addEventListener('click', (e) => {
     const tombol = e.target.closest('[data-qty-minus], [data-qty-plus]');
     if (!tombol) return;
@@ -34,6 +34,17 @@ document.addEventListener('click', (e) => {
     const panel = tombol.closest('[data-cart]');
     if (panel) hitungKeranjang(panel);
 
-    // Sinyal untuk integrasi BE nanti (kirim jumlah baru ke server)
+   
     kotak.dispatchEvent(new CustomEvent('qty:change', { bubbles: true, detail: { value: baru } }));
+});
+
+
+document.addEventListener('click', (e) => {
+    const tombol = e.target.closest('[data-add-to-cart]');
+    if (!tombol || tombol.disabled) return;
+
+    const badge = document.querySelector('[data-cart-badge]');
+    if (badge) badge.textContent = Number(badge.textContent) + 1;
+
+    window.ipkToast?.('Ditambahkan', 'Menu masuk ke keranjang.', 'success', 2000);
 });
