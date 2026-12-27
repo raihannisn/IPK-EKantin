@@ -1,0 +1,112 @@
+/* ===== KARTU HASIL PEMBAYARAN (Sukses / Gagal) ===== */
+.result-card {
+    max-width: 560px;
+    margin: 2rem auto;
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    color: #fff;
+    border-radius: var(--ipk-radius-lg, 24px);
+    box-shadow: var(--ipk-shadow);
+}
+.result-card--success { background: linear-gradient(160deg, #35c955, #1c8a36); }
+.result-card--danger  { background: linear-gradient(160deg, #e85a5a, #b01212); }
+.result-card__icon {
+    display: grid;
+    place-items: center;
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 1.25rem;
+    border-radius: 50%;
+    background: #fff;
+    font-size: 3.2rem;
+}
+.result-card--success .result-card__icon { color: var(--ipk-success); }
+.result-card--danger  .result-card__icon { color: var(--ipk-danger); }
+.result-card__title { margin: 0 0 .4rem; font-size: 1.75rem; font-weight: 700; }
+.result-card__text  { margin: 0 0 .5rem; opacity: .95; }
+.result-card__meta  { margin: 0 0 1.5rem; font-size: var(--ipk-fs-sm); opacity: .9; }
+.result-card__actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; }
+
+/* ===== TIMELINE STATUS ===== */
+.timeline-ipk { display: flex; margin: 0; padding: 0; list-style: none; }
+.timeline-ipk__step {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .4rem;
+    text-align: center;
+    font-size: .75rem;
+    color: var(--ipk-text-muted);
+}
+.timeline-ipk__step:not(:first-child)::before {
+    content: "";
+    position: absolute;
+    top: 16px;
+    right: 50%;
+    width: 100%;
+    height: 3px;
+    background: var(--ipk-placeholder);
+}
+.timeline-ipk__dot {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--ipk-placeholder);
+    color: #fff;
+    font-weight: 700;
+}
+.timeline-ipk__step.is-done::before,
+.timeline-ipk__step.is-current::before { background: var(--ipk-success); }
+.timeline-ipk__step.is-done .timeline-ipk__dot { background: var(--ipk-success); }
+.timeline-ipk__step.is-current .timeline-ipk__dot { background: var(--ipk-orange); box-shadow: 0 0 0 5px rgba(247, 148, 29, .25); }
+.timeline-ipk__step.is-done,
+.timeline-ipk__step.is-current { color: var(--ipk-text); font-weight: 600; }
+
+/* ===== KARTU STATUS PESANAN ===== */
+.order-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: 1.25rem; }
+.order-head__code { margin: 0; font-size: var(--ipk-fs-lg); font-weight: 700; }
+.order-head__sub { margin: 0; font-size: var(--ipk-fs-sm); color: var(--ipk-text-muted); }
+
+.item-row { display: flex; align-items: center; gap: .75rem; padding: .7rem 0; border-bottom: 1px solid var(--ipk-border); }
+.item-row:last-child { border-bottom: 0; }
+.item-row__body { flex: 1; min-width: 0; }
+.item-row__body strong { display: block; font-size: .85rem; }
+.item-row__body small { color: var(--ipk-text-muted); }
+.item-row__price { font-size: .8rem; font-weight: 600; color: var(--ipk-price); white-space: nowrap; }
+
+/* ===== RIWAYAT PROSES ===== */
+.log-ipk { margin: 0; padding: 0 0 0 1rem; list-style: none; border-left: 3px solid var(--ipk-placeholder); }
+.log-ipk__item { position: relative; padding: 0 0 1rem 1rem; font-size: var(--ipk-fs-sm); }
+.log-ipk__item::before {
+    content: "";
+    position: absolute;
+    top: .35rem;
+    left: -1.5rem;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--ipk-orange);
+}
+.log-ipk__item:last-child { padding-bottom: 0; }
+.log-ipk__item small { display: block; color: var(--ipk-text-muted); }
+
+/* ===== KARTU DIBATALKAN ===== */
+.cancel-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.1rem 1.25rem;
+    background: var(--ipk-surface-pink);
+    border: 2px solid var(--ipk-danger);
+    border-radius: var(--ipk-radius-md);
+    color: var(--ipk-danger-text);
+}
+.cancel-card > i { font-size: 2rem; }
+.cancel-card strong { display: block; }
+.cancel-card small { color: var(--ipk-danger-text); }
