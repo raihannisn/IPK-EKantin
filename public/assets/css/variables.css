@@ -1,0 +1,63 @@
+:root {
+     /* - WARNA MEREK - */
+    --ipk-orange:        #f7941d;   
+    --ipk-primary:       #c4400d;   
+    --ipk-primary-hover: #a8350a;
+    --ipk-gradient:      linear-gradient(90deg, #f76300 0%, #a33d00 100%); 
+    --ipk-price:         #c8702f;   
+
+    /* - WARNA STATUS - */
+    --ipk-danger:        #e04545;   
+    --ipk-danger-dark:   #d60f0f;   
+    --ipk-danger-text:   #b3261e;   
+    --ipk-success:       #2db84b;   
+    --ipk-pending-text:  #8a5a00;   
+    --ipk-whatsapp:      #00b900;
+    --ipk-star:          #f5b400;
+    --ipk-link:          #1a3a8f;   
+
+    /* - WARNA NETRAL - */
+    --ipk-bg:            #faf7f2;   
+    --ipk-surface:       #ffffff;
+    --ipk-surface-pink:  #fff5f5;   
+    --ipk-panel:         #f5f5f5;   
+    --ipk-placeholder:   #d9d9d9;   
+    --ipk-text:          #1a1a1a;
+    --ipk-heading:       #1f2933;   
+    --ipk-text-muted:    #6b7280;
+    --ipk-border:        #e5e5e5;
+
+    /* -TYPOGRAPHY - */
+    --ipk-font:          'Poppins', sans-serif;
+    --ipk-fs-xs:         .75rem;
+    --ipk-fs-sm:         .875rem;
+    --ipk-fs-base:       1rem;
+    --ipk-fs-lg:         1.25rem;
+    --ipk-fs-xl:         1.5rem;
+    --ipk-fs-title:      2.25rem;   
+
+    /* - SPACING - */
+    --ipk-space-1: .25rem;
+    --ipk-space-2: .5rem;
+    --ipk-space-3: 1rem;
+    --ipk-space-4: 1.5rem;
+    --ipk-space-5: 3rem;
+
+    /* - RADIUS - */
+    --ipk-radius-sm:     12px;      
+    --ipk-radius-md:     16px;
+    --ipk-radius-lg:     24px;      
+    --ipk-radius-pill:   999px;     
+
+    /* - SHADOW - */
+    --ipk-shadow:        0 3px 8px rgba(0, 0, 0, .25);
+    --ipk-shadow-soft:   0 2px 8px rgba(0, 0, 0, .12);
+    --ipk-shadow-nav:    0 3px 4px rgba(0, 0, 0, .3);
+
+    /* - UKURAN KOMPONEN - */
+    --ipk-navbar-height: 72px;
+    --ipk-btn-height:    48px;
+    --ipk-btn-height-sm: 38px;
+    --ipk-btn-height-lg: 58px;
+    --ipk-input-height:  56px;
+}

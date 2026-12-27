@@ -1,3 +1,6 @@
 body {
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--ipk-font);
+    font-size: var(--ipk-fs-base);
+    color: var(--ipk-text);
+    background-color: var(--ipk-bg);
 }
