@@ -1,0 +1,80 @@
+/* ===== KARTU RIWAYAT ===== */
+.history-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    margin-bottom: .9rem;
+    background: var(--ipk-surface);
+    border-radius: var(--ipk-radius-md);
+    box-shadow: var(--ipk-shadow-soft);
+}
+.history-card__thumb { width: 84px; height: 84px; }
+.history-card__body { flex: 1; min-width: 0; }
+.history-card__top { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.history-card__name { margin: 0; font-size: var(--ipk-fs-base); font-weight: 700; color: var(--ipk-heading); }
+.history-card__meta { margin: .15rem 0; font-size: .75rem; color: var(--ipk-text-muted); }
+.history-card__items { margin: 0 0 .3rem; font-size: var(--ipk-fs-sm); }
+.history-card__total { color: var(--ipk-price); }
+.history-card__actions { display: flex; flex-direction: column; align-items: stretch; gap: .5rem; min-width: 170px; }
+.history-card__actions form { margin: 0; }
+.history-card__actions .btn-ipk { width: 100%; }
+@media (max-width: 767.98px) {
+    .history-card { flex-wrap: wrap; }
+    .history-card__actions { flex-direction: row; flex-wrap: wrap; min-width: 0; width: 100%; }
+    .history-card__actions > * { flex: 1 1 140px; }
+}
+
+/* ===== BINTANG PENILAIAN ===== */
+.rating-ipk { display: inline-flex; flex-direction: row-reverse; gap: .25rem; }
+.rating-ipk input { position: absolute; opacity: 0; pointer-events: none; }
+.rating-ipk label { font-size: 2rem; line-height: 1; color: var(--ipk-placeholder); cursor: pointer; }
+.rating-ipk input:checked ~ label,
+.rating-ipk label:hover,
+.rating-ipk label:hover ~ label { color: var(--ipk-star); }
+.rating-ipk input:focus-visible + label { outline: 3px solid rgba(247, 148, 29, .45); border-radius: 6px; }
+
+/* ===== STRUK ===== */
+.receipt-ipk {
+    position: relative;
+    max-width: 380px;
+    margin: 0 auto;
+    padding: 1.75rem 1.5rem;
+    background: var(--ipk-surface);
+    border-radius: var(--ipk-radius-sm);
+    box-shadow: var(--ipk-shadow);
+    font-size: var(--ipk-fs-sm);
+}
+.receipt-ipk__head { text-align: center; padding-bottom: 1rem; border-bottom: 2px dashed var(--ipk-border); }
+.receipt-ipk__brand { margin: 0; font-size: .7rem; font-weight: 600; letter-spacing: .15em; text-transform: uppercase; color: var(--ipk-primary); }
+.receipt-ipk__title { margin: .2rem 0 0; font-size: var(--ipk-fs-lg); font-weight: 700; }
+.receipt-ipk__kantin { margin: 0; color: var(--ipk-text-muted); }
+.receipt-ipk__section { padding: .9rem 0; border-bottom: 2px dashed var(--ipk-border); }
+.receipt-ipk__row { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .3rem; }
+.receipt-ipk__row span:first-child { color: var(--ipk-text-muted); }
+.receipt-ipk__row--total { margin-top: .4rem; font-size: var(--ipk-fs-base); font-weight: 700; }
+.receipt-ipk__row--total span:first-child { color: var(--ipk-text); }
+.receipt-ipk__stamp {
+    display: block;
+    width: fit-content;
+    margin: 1rem auto 0;
+    padding: .25rem 1.2rem;
+    border: 3px solid currentColor;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: .15em;
+    transform: rotate(-4deg);
+}
+.receipt-ipk__stamp--success { color: var(--ipk-success); }
+.receipt-ipk__stamp--pending { color: var(--ipk-pending-text); }
+.receipt-ipk__stamp--danger  { color: var(--ipk-danger); }
+.receipt-ipk__foot { margin: 1rem 0 0; text-align: center; font-size: .7rem; font-style: italic; color: var(--ipk-text-muted); }
+
+/* ===== CETAK: sembunyikan navbar dan tombol, hanya struk ===== */
+@media print {
+    .navbar-ipk, .toast-area, .no-print, .offcanvas { display: none !important; }
+    body { background: #fff; }
+    .page-ipk { padding: 0; }
+    .receipt-ipk { box-shadow: none; }
+}
