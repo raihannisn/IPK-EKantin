@@ -1,0 +1,123 @@
+.auth-ipk { max-width: 440px; margin: 0 auto; padding: 2rem 1rem 3rem; }
+
+.auth-ipk__logo { display: block; width: min(220px, 60%); margin: 0 auto 1rem; }
+.auth-ipk__title {
+    margin: 0;
+    text-align: center;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--ipk-heading);
+}
+.auth-ipk__title--lg { font-size: 2rem; margin-bottom: 1.25rem; }
+.auth-ipk__subtitle {
+    margin: .25rem 0 1.5rem;
+    text-align: center;
+    font-size: var(--ipk-fs-sm);
+    color: var(--ipk-text-muted);
+}
+
+.auth-ipk__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: .25rem 0 1rem;
+}
+.auth-ipk__link {
+    font-size: var(--ipk-fs-sm);
+    font-weight: 600;
+    color: var(--ipk-primary);
+    text-decoration: none;
+}
+.auth-ipk__link:hover { color: var(--ipk-primary-hover); text-decoration: underline; }
+
+.auth-ipk__divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 1.25rem 0;
+    font-size: var(--ipk-fs-xs);
+    color: var(--ipk-text-muted);
+}
+.auth-ipk__divider::before,
+.auth-ipk__divider::after { content: ''; flex: 1; height: 1px; background: var(--ipk-border); }
+
+.auth-ipk__social { display: flex; justify-content: center; }
+.btn-google {
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    background: var(--ipk-surface);
+    border: 1px solid var(--ipk-border);
+    border-radius: var(--ipk-radius-sm);
+    transition: border-color .15s;
+}
+.btn-google:hover { border-color: var(--ipk-primary); }
+.btn-google img { width: 26px; height: 26px; }
+
+.auth-ipk__switch {
+    margin: 1.25rem 0 0;
+    text-align: center;
+    font-size: var(--ipk-fs-sm);
+    color: var(--ipk-text-muted);
+}
+
+/* ----- Halaman pilih akun Google ----- */
+.account-card {
+    margin-top: 1rem;
+    background: var(--ipk-surface);
+    border: 1px solid var(--ipk-border);
+    border-radius: var(--ipk-radius-md);
+    overflow: hidden;
+}
+.account-card__head { padding: 1.5rem; text-align: center; }
+.account-card__g {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin: 0 auto .5rem;
+    border: 1px solid var(--ipk-border);
+    border-radius: 50%;
+}
+.account-card__g img { width: 18px; height: 18px; }
+.account-card__title { margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--ipk-heading); }
+.account-card__sub { margin: .25rem 0 0; font-size: var(--ipk-fs-sm); color: var(--ipk-text-muted); }
+
+.account-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: .9rem 1.5rem;
+    border-top: 1px solid var(--ipk-border);
+    color: var(--ipk-text);
+    text-decoration: none;
+}
+.account-item:hover { background: var(--ipk-bg); color: var(--ipk-text); }
+.account-item__avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #fbe3d4;
+    color: var(--ipk-primary);
+    font-weight: 700;
+}
+.account-item__avatar--outline {
+    background: var(--ipk-surface);
+    border: 1px solid var(--ipk-border);
+    color: var(--ipk-text-muted);
+    font-size: 1.3rem;
+}
+.account-item strong { display: block; font-size: var(--ipk-fs-sm); }
+.account-item small { color: var(--ipk-text-muted); }
+.account-card__foot {
+    margin: 0;
+    padding: 1.25rem 1.5rem;
+    border-top: 1px solid var(--ipk-border);
+    font-size: var(--ipk-fs-xs);
+    color: var(--ipk-text-muted);
+}
