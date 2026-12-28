@@ -175,3 +175,14 @@
 
 /* Keranjang di dalam popup: tanpa kartu & judul ganda */
 .cart-panel--bare { padding: 0; background: none; box-shadow: none; }
+
+/* TOMBOL HAPUS ITEM */
+.btn-remove {
+    padding: 2px 5px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    line-height: 1;
+    color: var(--ipk-text-muted);
+}
+.btn-remove:hover { color: var(--ipk-danger); background: var(--ipk-surface-pink); }

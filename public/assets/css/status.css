@@ -110,3 +110,16 @@
 .cancel-card > i { font-size: 2rem; }
 .cancel-card strong { display: block; }
 .cancel-card small { color: var(--ipk-danger-text); }
+
+/* KODE PENGAMBILAN */
+.pickup-code {
+    margin-top: 1.25rem;
+    padding: 1rem;
+    text-align: center;
+    background: #fff4ec;
+    border: 2px dashed var(--ipk-orange);
+    border-radius: var(--ipk-radius-md);
+}
+.pickup-code small { display: block; font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ipk-text-muted); }
+.pickup-code strong { display: block; font-size: 2rem; letter-spacing: .15em; color: var(--ipk-primary); }
+.pickup-code span { font-size: .75rem; color: var(--ipk-text-muted); }

@@ -78,3 +78,22 @@
     .page-ipk { padding: 0; }
     .receipt-ipk { box-shadow: none; }
 }
+
+/* ===== FILTER RIWAYAT ===== */
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: .75rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    background: var(--ipk-surface);
+    border-radius: var(--ipk-radius-md);
+    box-shadow: var(--ipk-shadow-soft);
+}
+.filter-bar label { display: block; margin-bottom: .2rem; font-size: .7rem; font-weight: 600; color: var(--ipk-text-muted); }
+.filter-bar__actions { display: flex; gap: .5rem; margin-left: auto; }
+@media (max-width: 575.98px) {
+    .filter-bar > div { flex: 1 1 100%; }
+    .filter-bar__actions { margin-left: 0; }
+}

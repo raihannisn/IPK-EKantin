@@ -86,3 +86,19 @@
 .detail-ipk__row span:first-child { color: var(--ipk-text-muted); }
 .detail-ipk__row--total { padding-top: .6rem; margin-top: .6rem; border-top: 1px solid var(--ipk-border); font-weight: 700; }
 .detail-ipk__row--total span:first-child { color: var(--ipk-text); }
+
+/* NOMINAL, STATUS, DAN CARA BAYAR (QRIS) */
+.pay-amount { margin-bottom: 1rem; }
+.pay-amount small { display: block; font-size: var(--ipk-fs-sm); color: var(--ipk-text-muted); }
+.pay-amount strong { font-size: 2rem; color: var(--ipk-primary); }
+.pay-status { margin-bottom: .75rem; }
+.pay-steps {
+    margin-top: 1.25rem;
+    padding: 1rem 1.1rem;
+    text-align: left;
+    background: var(--ipk-panel);
+    border-radius: var(--ipk-radius-sm);
+}
+.pay-steps h2 { margin: 0 0 .5rem; font-size: var(--ipk-fs-base); font-weight: 700; }
+.pay-steps ol { margin: 0; padding-left: 1.2rem; font-size: var(--ipk-fs-sm); }
+.pay-steps li { margin-bottom: .3rem; }

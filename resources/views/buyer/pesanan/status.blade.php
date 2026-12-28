@@ -13,6 +13,7 @@
     // ===== DATA CONTOH. Saat preview, ganti status lewat alamat: /pesanan?status=menunggu|proses|selesai|dibatalkan =====
     $pesanan = $pesanan ?? [
         'kode'      => 'IPK-20261227-001',
+        'kode_ambil' => 'A-017',
         'kantin'    => 'Kedai Bu Inah',
         'status'    => request('status', 'proses'),
         'alasan'    => 'Stok menu habis.',
@@ -65,6 +66,15 @@
                 </div>
             @else
                 <x-status-timeline :current="$tahap" />
+            @endif
+
+            
+            @if (! empty($pesanan['kode_ambil']) && in_array($status, ['proses', 'selesai'], true))
+                <div class="pickup-code">
+                    <small>Kode pengambilan</small>
+                    <strong>{{ $pesanan['kode_ambil'] }}</strong>
+                    <span>Tunjukkan kode ini saat mengambil pesananmu di kantin.</span>
+                </div>
             @endif
         </section>
 

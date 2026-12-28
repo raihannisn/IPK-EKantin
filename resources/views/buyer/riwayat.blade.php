@@ -31,11 +31,40 @@
 <h1 class="page-title">Riwayat Pesanan</h1>
 <p class="page-subtitle">Semua pesananmu ada di sini.</p>
 
+<form method="GET" action="{{ url('/riwayat') }}" class="filter-bar">
+    <div>
+        <label for="dari">Dari tanggal</label>
+        <input type="date" id="dari" name="dari" value="{{ request('dari') }}" class="form-control form-control-sm">
+    </div>
+    <div>
+        <label for="sampai">Sampai tanggal</label>
+        <input type="date" id="sampai" name="sampai" value="{{ request('sampai') }}" min="{{ request('dari') }}" class="form-control form-control-sm">
+    </div>
+    <div>
+        <label for="filterStatus">Status</label>
+        <select id="filterStatus" name="status" class="form-select form-select-sm">
+            <option value="">Semua status</option>
+            @foreach (['menunggu' => 'Menunggu Konfirmasi', 'proses' => 'Dalam Proses', 'selesai' => 'Selesai', 'dibatalkan' => 'Dibatalkan'] as $nilai => $nama)
+                <option value="{{ $nilai }}" @selected(request('status') === $nilai)>{{ $nama }}</option>
+            @endforeach
+        </select>
+    </div>
+    <div class="filter-bar__actions">
+        <button type="submit" class="btn-ipk btn-ipk--gradient btn-ipk--sm">Terapkan</button>
+        <a href="{{ url('/riwayat') }}" class="btn-ipk btn-ipk--outline btn-ipk--sm">Reset</a>
+    </div>
+</form>
+
 @forelse ($riwayat as $order)
     <x-history-card :order="$order" />
 @empty
-    <x-empty-state icon="bi-clock-history" title="Belum ada pesanan"
-                   text="Pesanan yang kamu buat akan muncul di sini." />
+    @if (request()->hasAny(['dari', 'sampai', 'status']))
+        <x-empty-state icon="bi-search" title="Pesanan tidak ditemukan"
+                       text="Coba ubah filter tanggal atau status." />
+    @else
+        <x-empty-state icon="bi-clock-history" title="Belum ada pesanan"
+                       text="Pesanan yang kamu buat akan muncul di sini." />
+    @endif
 @endforelse
 
 <div class="mt-4 d-flex justify-content-center">
