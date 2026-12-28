@@ -8,22 +8,27 @@
     // ===== DATA CONTOH. Kalau BE sudah mengirim variabelnya dari Controller, bagian ini otomatis diabaikan =====
     $kategori = $kategori ?? ['Semua', 'Makanan', 'Minuman', 'Camilan', 'Lainnya'];
 
-    $produk = $produk ?? [
-        ['id' => 1, 'nama' => 'Nasi Goreng Ayam', 'harga' => 18000, 'meta' => ['Makanan', 'Kedai Bu Inah'],   'gambar' => null, 'tersedia' => true],
-        ['id' => 2, 'nama' => 'Es Teh Manis',     'harga' => 5000,  'meta' => ['Minuman', 'Kedai Bu Inah'],   'gambar' => null, 'tersedia' => true],
-        ['id' => 3, 'nama' => 'Mie Ayam Bakso',   'harga' => 15000, 'meta' => ['Makanan', 'Kantin Pak Budi'], 'gambar' => null, 'tersedia' => true],
-        ['id' => 4, 'nama' => 'Pisang Goreng',    'harga' => 8000,  'meta' => ['Camilan', 'Kantin Pak Budi'], 'gambar' => null, 'tersedia' => false],
-    ];
+    $produk = $produk ?? (new \Illuminate\Pagination\LengthAwarePaginator(
+        [
+            ['id' => 1, 'nama' => 'Nasi Goreng Ayam', 'harga' => 18000, 'meta' => ['Makanan', 'Kedai Bu Inah'],   'gambar' => null, 'tersedia' => true],
+            ['id' => 2, 'nama' => 'Es Teh Manis',     'harga' => 5000,  'meta' => ['Minuman', 'Kedai Bu Inah'],   'gambar' => null, 'tersedia' => true],
+            ['id' => 3, 'nama' => 'Mie Ayam Bakso',   'harga' => 15000, 'meta' => ['Makanan', 'Kantin Pak Budi'], 'gambar' => null, 'tersedia' => true],
+            ['id' => 4, 'nama' => 'Pisang Goreng',    'harga' => 8000,  'meta' => ['Camilan', 'Kantin Pak Budi'], 'gambar' => null, 'tersedia' => false],
+        ],
+        12, 4, 1, ['path' => url()->current()]
+    ))->appends(request()->query());
 
     $keranjang = $keranjang ?? [
-        ['nama' => 'Nasi Goreng Ayam', 'kantin' => 'Kedai Bu Inah', 'harga' => 18000, 'qty' => 1, 'gambar' => null],
-        ['nama' => 'Es Teh Manis',     'kantin' => 'Kedai Bu Inah', 'harga' => 5000,  'qty' => 2, 'gambar' => null],
+        ['id' => 1, 'nama' => 'Nasi Goreng Ayam', 'kantin' => 'Kedai Bu Inah', 'harga' => 18000, 'qty' => 1, 'gambar' => null],
+        ['id' => 2, 'nama' => 'Es Teh Manis',     'kantin' => 'Kedai Bu Inah', 'harga' => 5000,  'qty' => 2, 'gambar' => null],
     ];
 
     $kantinFavorit = $kantinFavorit ?? [
         ['nama' => 'Kedai Bu Inah',    'sub' => 'Kantin A • Buka', 'rating' => 4.8, 'gambar' => null],
         ['nama' => 'Kantin Pak Budi',  'sub' => 'Kantin B • Buka', 'rating' => 4.5, 'gambar' => null],
     ];
+
+    $urutan = ['terbaru' => 'Terbaru', 'termurah' => 'Harga termurah', 'termahal' => 'Harga termahal', 'nama' => 'Nama A-Z'];
 @endphp
 
 <div class="row g-4">
@@ -36,12 +41,30 @@
             <div class="chip-list">
                 @foreach ($kategori as $k)
                     <x-chip :active="request('kategori', 'Semua') === $k"
-                            :href="'?kategori=' . urlencode($k)">{{ $k }}</x-chip>
+                            :href="request()->fullUrlWithQuery(['kategori' => $k, 'page' => null])">{{ $k }}</x-chip>
                 @endforeach
             </div>
         </div>
 
-        <div class="text-end my-3">
+        {{-- ===== URUTKAN ===== --}}
+        <div class="toolbar-ipk my-3">
+            <form method="GET" action="{{ url('/') }}" class="toolbar-ipk__sort">
+                {{-- bawa pencarian dan kategori yang sedang aktif --}}
+                @foreach (['q', 'kategori'] as $kunci)
+                    @if (request($kunci))
+                        <input type="hidden" name="{{ $kunci }}" value="{{ request($kunci) }}">
+                    @endif
+                @endforeach
+
+                <label for="urutan">Urutkan</label>
+                <select id="urutan" name="urutan" class="form-select form-select-sm" onchange="this.form.submit()">
+                    @foreach ($urutan as $nilai => $nama)
+                        <option value="{{ $nilai }}" @selected(request('urutan', 'terbaru') === $nilai)>{{ $nama }}</option>
+                    @endforeach
+                </select>
+                <noscript><button type="submit" class="btn-ipk btn-ipk--outline btn-ipk--sm">Terapkan</button></noscript>
+            </form>
+
             <a href="{{ url('/kantin') }}" class="link-ipk">Lihat semua...</a>
         </div>
 
@@ -59,6 +82,13 @@
                 </div>
             @endforelse
         </div>
+
+        {{-- ===== NOMOR HALAMAN (hanya kalau datanya berhalaman) ===== --}}
+        @if ($produk instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator && $produk->hasPages())
+            <div class="mt-4 d-flex justify-content-center">
+                <x-pagination :paginator="$produk" />
+            </div>
+        @endif
     </div>
 
     {{-- ===== KOLOM KANAN: keranjang, kupon, kantin favorit ===== --}}
