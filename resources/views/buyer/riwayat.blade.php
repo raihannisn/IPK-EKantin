@@ -12,16 +12,16 @@
 
 @section('buyer')
 @php
-    // ===== DATA CONTOH =====
+    // ===== DATA CONTOH. 'struk_url' hanya diisi untuk pesanan yang pembayarannya sudah lunas =====
     $riwayat = $riwayat ?? new \Illuminate\Pagination\LengthAwarePaginator(
         [
-            ['id' => 5, 'kode' => 'IPK-20261227-005', 'kantin_id' => 1, 'kantin' => 'Kedai Bu Inah',   'tanggal' => '27 Des 2026, 17.05', 'status' => 'proses',     'total' => 29000, 'gambar' => null,
+            ['id' => 5, 'kode' => 'IPK-20261227-005', 'kantin_id' => 1, 'kantin' => 'Kedai Bu Inah',   'tanggal' => '27 Des 2026, 17.05', 'status' => 'proses',     'total' => 29000, 'gambar' => null, 'struk_url' => url('/struk'),
              'items' => [['nama' => 'Nasi Goreng Ayam', 'qty' => 1], ['nama' => 'Es Teh Manis', 'qty' => 2]]],
-            ['id' => 4, 'kode' => 'IPK-20261226-004', 'kantin_id' => 2, 'kantin' => 'Kantin Pak Budi', 'tanggal' => '26 Des 2026, 12.30', 'status' => 'selesai',    'total' => 16000, 'gambar' => null, 'sudah_dinilai' => false,
+            ['id' => 4, 'kode' => 'IPK-20261226-004', 'kantin_id' => 2, 'kantin' => 'Kantin Pak Budi', 'tanggal' => '26 Des 2026, 12.30', 'status' => 'selesai',    'total' => 16000, 'gambar' => null, 'sudah_dinilai' => false, 'struk_url' => url('/struk'),
              'items' => [['nama' => 'Mie Ayam Bakso', 'qty' => 1]]],
-            ['id' => 3, 'kode' => 'IPK-20261225-003', 'kantin_id' => 1, 'kantin' => 'Kedai Bu Inah',   'tanggal' => '25 Des 2026, 09.15', 'status' => 'selesai',    'total' => 13000, 'gambar' => null, 'sudah_dinilai' => true,
+            ['id' => 3, 'kode' => 'IPK-20261225-003', 'kantin_id' => 1, 'kantin' => 'Kedai Bu Inah',   'tanggal' => '25 Des 2026, 09.15', 'status' => 'selesai',    'total' => 13000, 'gambar' => null, 'sudah_dinilai' => true,  'struk_url' => url('/struk'),
              'items' => [['nama' => 'Ayam Geprek', 'qty' => 1]]],
-            ['id' => 2, 'kode' => 'IPK-20261224-002', 'kantin_id' => 3, 'kantin' => 'Warung Mbak Sri', 'tanggal' => '24 Des 2026, 13.40', 'status' => 'dibatalkan', 'total' => 9000,  'gambar' => null,
+            ['id' => 2, 'kode' => 'IPK-20261224-002', 'kantin_id' => 3, 'kantin' => 'Warung Mbak Sri', 'tanggal' => '24 Des 2026, 13.40', 'status' => 'dibatalkan', 'total' => 9000,  'gambar' => null, 'struk_url' => null,
              'items' => [['nama' => 'Pisang Goreng', 'qty' => 1]]],
         ],
         12, 4, 1, ['path' => url()->current()]

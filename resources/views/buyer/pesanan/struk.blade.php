@@ -13,12 +13,15 @@
 @section('buyer')
 @php
     // ===== DATA CONTOH. Ganti varian lewat alamat: /struk?metode=Tunai&status=lunas|menunggu|gagal =====
+    $statusDemo = request()->query('status') ?: 'lunas';
+    $metodeDemo = request()->query('metode') ?: 'QRIS';
+
     $pesanan = $pesanan ?? [
         'kode'      => 'IPK-20261227-001',
         'tanggal'   => '27 Des 2026, 17.10',
         'kantin'    => 'Kedai Bu Inah',
-        'metode'    => request('metode', 'QRIS'),
-        'status'    => request('status', 'lunas'),
+        'metode'    => $metodeDemo,
+        'status'    => $statusDemo,
         'biaya'     => 1000,
         'total'     => 29000,
         'struk_url' => null,

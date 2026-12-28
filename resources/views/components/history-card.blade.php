@@ -42,8 +42,9 @@
             </button>
         @endif
 
-        @if ($selesai)
-            <a href="{{ url('/struk') }}" class="link-ipk text-center">Lihat struk</a>
+        {{-- Struk hanya tampil kalau BE menyediakan alamatnya (setelah pembayaran lunas) --}}
+        @if (! empty($order['struk_url']))
+            <a href="{{ $order['struk_url'] }}" class="link-ipk text-center">Lihat struk</a>
         @endif
     </div>
 </article>

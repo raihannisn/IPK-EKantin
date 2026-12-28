@@ -1,11 +1,12 @@
 @props(['order'])
 
 @php
+    $kunci   = strtolower(trim((string) ($order['status'] ?? '')));
     $stempel = [
         'lunas'    => ['LUNAS', 'success'],
         'menunggu' => ['BELUM DIBAYAR', 'pending'],
         'gagal'    => ['GAGAL', 'danger'],
-    ][$order['status']] ?? ['-', 'pending'];
+    ][$kunci] ?? null;
     $uang = fn ($n) => 'Rp' . number_format($n, 0, ',', '.');
 @endphp
 
@@ -42,7 +43,10 @@
         @endisset
     </section>
 
-    <span class="receipt-ipk__stamp receipt-ipk__stamp--{{ $stempel[1] }}">{{ $stempel[0] }}</span>
+    {{-- Cap status: hanya tampil kalau statusnya dikenal --}}
+    @if ($stempel)
+        <span class="receipt-ipk__stamp receipt-ipk__stamp--{{ $stempel[1] }}">{{ $stempel[0] }}</span>
+    @endif
 
     <p class="receipt-ipk__foot">Terima kasih sudah memesan di IPK!</p>
 </article>
