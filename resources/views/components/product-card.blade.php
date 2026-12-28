@@ -5,7 +5,12 @@
     'meta'      => [],      {{-- contoh: ['Makanan', 'Kedai Bu Inah'] --}}
     'productId' => null,
     'available' => true,
+    'href'      => null,    {{-- tautan ke detail menu; kalau kosong dibuat otomatis dari productId --}}
 ])
+
+@php
+    $tautan = $href ?? ($productId ? url('/produk/' . $productId) : null);
+@endphp
 
 <article class="product-ipk {{ $available ? '' : 'is-sold-out' }}">
     <div class="product-ipk__media">
@@ -16,7 +21,13 @@
 
     <div class="product-ipk__body">
         <div>
-            <h3 class="product-ipk__name">{{ $name }}</h3>
+            <h3 class="product-ipk__name">
+                @if ($tautan)
+                    <a href="{{ $tautan }}" class="product-ipk__link">{{ $name }}</a>
+                @else
+                    {{ $name }}
+                @endif
+            </h3>
             @if (count($meta))
                 <p class="product-ipk__meta">
                     @foreach ($meta as $m)<span>{{ $m }}</span>@endforeach
