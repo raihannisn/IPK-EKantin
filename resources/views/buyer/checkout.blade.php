@@ -72,6 +72,9 @@
                             <td class="text-end">
                                 {{-- Form hapus ada di luar form checkout (HTML tidak boleh bersarang), dihubungkan lewat atribut form --}}
                                 <button type="submit" form="hapus-{{ $idItem }}" class="btn-remove"
+                                        data-confirm="Hapus item ini dari keranjang?"
+                                        data-confirm-title="Hapus item"
+                                        data-confirm-ok="Ya, hapus"
                                         aria-label="Hapus {{ $item['nama'] }}">
                                     <i class="bi bi-trash"></i>
                                 </button>

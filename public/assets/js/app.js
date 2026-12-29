@@ -81,3 +81,41 @@ window.addEventListener('pageshow', () => {
     // Untuk dipakai nanti (mis. saat memuat data): ipkLoading(true) menampilkan, ipkLoading(false) menyembunyikan.
     window.ipkLoading = (tampil = true) => loader.classList.toggle('is-hidden', !tampil);
 })();
+
+
+/* ===== DIALOG KONFIRMASI: tambahkan data-confirm="pesan" pada tombol atau tautan ===== */
+(function () {
+    var modalEl = null;
+    var target = null; // { form, href }
+
+    document.addEventListener('click', function (e) {
+        // 1) Tombol "Ya" di dalam dialog
+        if (e.target.closest('#modalKonfirmasi [data-confirm-yes]')) {
+            if (!target) { return; }
+            var t = target;
+            target = null;
+            if (window.bootstrap && modalEl) { bootstrap.Modal.getOrCreateInstance(modalEl).hide(); }
+            if (t.form) { t.form.submit(); }
+            else if (t.href) { window.location.href = t.href; }
+            return;
+        }
+
+        // 2) Tombol / tautan pemicu
+        var pemicu = e.target.closest('[data-confirm]');
+        if (!pemicu) { return; }
+
+        modalEl = document.getElementById('modalKonfirmasi');
+        if (!modalEl || !window.bootstrap) { return; } // tanpa dialog, biarkan berjalan seperti biasa
+
+        e.preventDefault();
+        target = {
+            form: pemicu.form || pemicu.closest('form'),
+            href: pemicu.getAttribute('href')
+        };
+
+        modalEl.querySelector('[data-confirm-title]').textContent = pemicu.getAttribute('data-confirm-title') || 'Konfirmasi';
+        modalEl.querySelector('[data-confirm-text]').textContent = pemicu.getAttribute('data-confirm');
+        modalEl.querySelector('[data-confirm-yes]').textContent = pemicu.getAttribute('data-confirm-ok') || 'Ya, lanjutkan';
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    });
+})();

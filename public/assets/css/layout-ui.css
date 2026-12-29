@@ -282,3 +282,22 @@
     .footer-ipk__inner { grid-template-columns: 1fr 1fr; }
     .footer-ipk__brand { grid-column: 1 / -1; }
 }
+
+/* ---------- Dialog konfirmasi ---------- */
+.confirm-ipk .modal-content { border: 0; border-radius: var(--ipk-radius-lg, 24px); box-shadow: 0 16px 40px rgba(0, 0, 0, .2); }
+.confirm-ipk__icon {
+    width: 56px;
+    height: 56px;
+    margin-bottom: .75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #fdecea;
+    color: #d92d20;
+    font-size: 1.6rem;
+}
+.confirm-ipk__title { margin: 0 0 .35rem; font-weight: 700; color: #1a0a05; }
+.confirm-ipk__text { margin: 0 0 1.25rem; font-size: .875rem; color: #7a6a63; }
+.confirm-ipk__yes { background: #d92d20; border-color: #d92d20; color: #fff; }
+.confirm-ipk__yes:hover { background: #b42318; border-color: #b42318; color: #fff; }

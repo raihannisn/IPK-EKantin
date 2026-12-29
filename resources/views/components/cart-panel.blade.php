@@ -28,7 +28,10 @@
                     <form method="POST" action="{{ url('/keranjang/' . ($item['id'] ?? $loop->iteration)) }}" class="m-0">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn-remove" aria-label="Hapus {{ $item['nama'] }}">
+                        <button type="submit" class="btn-remove" aria-label="Hapus {{ $item['nama'] }}"
+                                data-confirm="Hapus {{ $item['nama'] }} dari keranjang?"
+                                data-confirm-title="Hapus item"
+                                data-confirm-ok="Ya, hapus">
                             <i class="bi bi-trash"></i>
                         </button>
                     </form>

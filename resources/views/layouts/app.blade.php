@@ -33,7 +33,7 @@
         <div id="toast-area" class="toast-area" aria-live="polite"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{{ asset('assets/js/app.js') }}"></script>
+    <script src="{{ asset('assets/js/app.js') }}?v={{ filemtime(public_path('assets/js/app.js')) }}"></script>
 
     @if (session('success') || session('error'))
         <script>
@@ -45,5 +45,6 @@
     @endif
 
     @stack('scripts')
+    <x-confirm-dialog />
 </body>
 </html>
