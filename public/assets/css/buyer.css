@@ -229,3 +229,10 @@
 .product-ipk__link:hover { color: var(--ipk-primary); }
 .product-ipk__link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .product-ipk__add { position: relative; z-index: 2; }
+
+/* JUDUL BAGIAN (Menu Populer!) */
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin: 1.5rem 0 .75rem; }
+.section-head__title { margin: 0; font-size: var(--ipk-fs-title); font-weight: 700; color: #1a0a05; }
+
+/* TOMBOL JUMLAH DAN HAPUS SEBARIS */
+.cart-item__ctrl { display: flex; align-items: center; gap: .4rem; }

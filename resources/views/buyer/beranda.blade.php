@@ -6,6 +6,7 @@
 @section('buyer')
 @php
     // ===== DATA CONTOH. Kalau BE sudah mengirim variabelnya dari Controller, bagian ini otomatis diabaikan =====
+    $banner   = $banner ?? null;     // path gambar banner promo, contoh: assets/images/banner.jpg
     $kategori = $kategori ?? ['Semua', 'Makanan', 'Minuman', 'Camilan', 'Lainnya'];
 
     $produk = $produk ?? (new \Illuminate\Pagination\LengthAwarePaginator(
@@ -37,7 +38,7 @@
     <div class="col-lg-8">
         <x-search-bar />
 
-        <div class="hero-ipk mt-3">
+        <div class="hero-ipk mt-3" @if ($banner) style="background-image: url('{{ asset($banner) }}')" @endif>
             <div class="chip-list">
                 @foreach ($kategori as $k)
                     <x-chip :active="request('kategori', 'Semua') === $k"
@@ -46,8 +47,14 @@
             </div>
         </div>
 
+        {{-- ===== JUDUL: REKOMENDASI MENU ===== --}}
+        <div class="section-head">
+            <h2 class="section-head__title">Menu Populer!</h2>
+            <a href="{{ url('/kantin') }}" class="link-ipk">Lihat semua...</a>
+        </div>
+
         {{-- ===== URUTKAN ===== --}}
-        <div class="toolbar-ipk my-3">
+        <div class="toolbar-ipk mb-3">
             <form method="GET" action="{{ url('/') }}" class="toolbar-ipk__sort">
                 {{-- bawa pencarian dan kategori yang sedang aktif --}}
                 @foreach (['q', 'kategori'] as $kunci)
@@ -64,8 +71,6 @@
                 </select>
                 <noscript><button type="submit" class="btn-ipk btn-ipk--outline btn-ipk--sm">Terapkan</button></noscript>
             </form>
-
-            <a href="{{ url('/kantin') }}" class="link-ipk">Lihat semua...</a>
         </div>
 
         <div class="row g-4">

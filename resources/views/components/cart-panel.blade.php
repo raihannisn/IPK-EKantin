@@ -23,15 +23,16 @@
             </div>
 
             <div class="cart-item__side">
-                <form method="POST" action="{{ url('/keranjang/' . ($item['id'] ?? $loop->iteration)) }}" class="m-0">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="btn-remove" aria-label="Hapus {{ $item['nama'] }}">
-                        <i class="bi bi-trash"></i>
-                    </button>
-                </form>
-
-                <x-qty-stepper :value="$item['qty']" />
+                <div class="cart-item__ctrl">
+                    <x-qty-stepper :value="$item['qty']" />
+                    <form method="POST" action="{{ url('/keranjang/' . ($item['id'] ?? $loop->iteration)) }}" class="m-0">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn-remove" aria-label="Hapus {{ $item['nama'] }}">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </form>
+                </div>
                 <span class="cart-item__price" data-line-total>
                     Rp{{ number_format($item['harga'] * $item['qty'], 0, ',', '.') }}
                 </span>

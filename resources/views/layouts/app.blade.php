@@ -14,6 +14,7 @@
     <link href="{{ asset('assets/css/style.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/css/components.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/css/loader.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('assets/css/account.css') }}">
     @stack('styles')
 </head>
 <body>
