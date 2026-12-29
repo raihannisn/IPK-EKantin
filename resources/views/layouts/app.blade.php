@@ -13,6 +13,7 @@
     <link href="{{ asset('assets/css/variables.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/css/style.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/css/components.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/css/loader.css') }}" rel="stylesheet">
     @stack('styles')
 </head>
 <body>
@@ -23,6 +24,7 @@
         :cart="$__env->hasSection('nav_cart')" />
 
     <main>
+        <x-page-loader />
         @yield('content')
     </main>
 

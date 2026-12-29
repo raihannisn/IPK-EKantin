@@ -65,3 +65,19 @@ window.addEventListener('pageshow', () => {
         b.disabled = false;
     });
 });
+
+// Layar loading: tampil sejak halaman mulai dimuat, hilang setelah semua aset selesai dimuat.
+(function () {
+    const loader = document.getElementById('pageLoader');
+    if (!loader) return;
+
+    const sembunyikan = () => loader.classList.add('is-hidden');
+
+    if (document.readyState === 'complete') sembunyikan();
+    window.addEventListener('load', sembunyikan);
+    window.addEventListener('pageshow', sembunyikan);   // saat tombol Back
+    setTimeout(sembunyikan, 8000);                      // pengaman: jangan menutup halaman lebih dari 8 detik
+
+    // Untuk dipakai nanti (mis. saat memuat data): ipkLoading(true) menampilkan, ipkLoading(false) menyembunyikan.
+    window.ipkLoading = (tampil = true) => loader.classList.toggle('is-hidden', !tampil);
+})();
