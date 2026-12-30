@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\MidtransWebhookController;
@@ -31,3 +32,29 @@ Route::middleware(['auth', 'role:kasir,admin'])->group(function () {
 
 // Webhook publik dari server Midtrans (CSRF dikecualikan di bootstrap/app.php)
 Route::post('/webhooks/midtrans', [MidtransWebhookController::class, 'handle'])->name('webhooks.midtrans');
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/orders', [OrderController::class, 'index'])
+        ->middleware('role:pembeli,kasir,dapur,admin')
+        ->name('orders.index');
+
+    Route::get('/orders/kitchen', [OrderController::class, 'kitchenQueue'])
+        ->middleware('role:dapur,admin')
+        ->name('orders.kitchen');
+
+    Route::get('/orders/cash-pending', [OrderController::class, 'pendingCashPayments'])
+        ->middleware('role:kasir,admin')
+        ->name('orders.cash.pending');
+
+    Route::get('/orders/{order}', [OrderController::class, 'show'])
+        ->middleware('role:pembeli,kasir,dapur,admin')
+        ->name('orders.show');
+
+    Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])
+        ->middleware('role:dapur,kasir,admin')
+        ->name('orders.status.update');
+
+    Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])
+        ->middleware('role:pembeli,kasir,admin')
+        ->name('orders.cancel');
+});
