@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\MidtransWebhookController;
+use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'role:pembeli'])->group(function () {
@@ -16,4 +18,16 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
     });
 
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+    Route::post('/orders/{order}/pay/qris', [PaymentController::class, 'payQris'])->name('orders.pay.qris');
 });
+
+Route::middleware(['auth', 'role:pembeli,kasir,admin'])->group(function () {
+    Route::post('/orders/{order}/payment/sync', [PaymentController::class, 'syncStatus'])->name('orders.payment.sync');
+});
+
+Route::middleware(['auth', 'role:kasir,admin'])->group(function () {
+    Route::post('/orders/{order}/pay/cash/confirm', [PaymentController::class, 'confirmCash'])->name('orders.pay.cash.confirm');
+});
+
+// Webhook publik dari server Midtrans (CSRF dikecualikan di bootstrap/app.php)
+Route::post('/webhooks/midtrans', [MidtransWebhookController::class, 'handle'])->name('webhooks.midtrans');
