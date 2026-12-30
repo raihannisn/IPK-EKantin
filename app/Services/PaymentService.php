@@ -15,7 +15,8 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 class PaymentService
 {
     public function __construct(
-        private readonly MidtransService $midtransService
+        private readonly MidtransService $midtransService,
+        private readonly OrderNotificationService $notificationService = new OrderNotificationService()
     ) {}
 
     /**
@@ -147,7 +148,7 @@ class PaymentService
                 'gateway_payload' => $payload,
             ];
 
-            // Idempoten: jika sudah lunas, jangan pernah diturunkan statusnya
+            // Idempoten: jika sudah lunas, jangan pernah diturunkan statusnya maupun kirim ulang email
             if ($payment->payment_status === 'paid') {
                 $payment->update($updateBase);
 
@@ -178,7 +179,10 @@ class PaymentService
                     ]);
                 }
 
-                return $payment->fresh('order');
+                $freshPayment = $payment->fresh('order');
+                $this->notificationService->sendPaymentConfirmed($freshPayment->order, $freshPayment);
+
+                return $freshPayment;
             }
 
             if ($transactionStatus === 'expire') {
@@ -187,11 +191,17 @@ class PaymentService
                     'payment_status' => 'expired',
                 ]);
 
-                $this->cancelOrderAndRestoreStock(
-                    $order,
-                    null,
-                    'Pesanan dibatalkan otomatis karena pembayaran QRIS kedaluwarsa.'
-                );
+                $note = 'Pesanan dibatalkan otomatis karena pembayaran QRIS kedaluwarsa.';
+                $cancelled = $this->cancelOrderAndRestoreStock($order, null, $note);
+
+                if ($cancelled) {
+                    $this->notificationService->sendOrderStatusUpdated(
+                        $order->fresh('user'),
+                        'waiting_payment',
+                        'cancelled',
+                        $note
+                    );
+                }
 
                 return $payment->fresh('order');
             }
@@ -202,11 +212,17 @@ class PaymentService
                     'payment_status' => 'failed',
                 ]);
 
-                $this->cancelOrderAndRestoreStock(
-                    $order,
-                    null,
-                    "Pesanan dibatalkan otomatis karena pembayaran QRIS berstatus {$transactionStatus}."
-                );
+                $note = "Pesanan dibatalkan otomatis karena pembayaran QRIS berstatus {$transactionStatus}.";
+                $cancelled = $this->cancelOrderAndRestoreStock($order, null, $note);
+
+                if ($cancelled) {
+                    $this->notificationService->sendOrderStatusUpdated(
+                        $order->fresh('user'),
+                        'waiting_payment',
+                        'cancelled',
+                        $note
+                    );
+                }
 
                 return $payment->fresh('order');
             }
@@ -290,17 +306,20 @@ class PaymentService
                 'changed_at' => now(),
             ]);
 
-            return $payment->fresh('order');
+            $freshPayment = $payment->fresh('order');
+            $this->notificationService->sendPaymentConfirmed($freshPayment->order, $freshPayment);
+
+            return $freshPayment;
         }, 3);
     }
 
     /**
      * Batalkan order waiting_payment dan kembalikan stok produk secara atomik.
      */
-    private function cancelOrderAndRestoreStock(Order $order, ?int $actorUserId, string $note): void
+    private function cancelOrderAndRestoreStock(Order $order, ?int $actorUserId, string $note): bool
     {
         if ($order->order_status !== 'waiting_payment') {
-            return;
+            return false;
         }
 
         $items = $order->items()->orderBy('product_id')->get();
@@ -332,5 +351,7 @@ class PaymentService
             'notes' => $note,
             'changed_at' => now(),
         ]);
+
+        return true;
     }
 }

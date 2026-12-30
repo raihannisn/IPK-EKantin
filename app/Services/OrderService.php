@@ -15,12 +15,18 @@ use Illuminate\Validation\ValidationException;
 
 class OrderService
 {
+
+    public function __construct(
+        private readonly OrderNotificationService $notificationService = new OrderNotificationService()
+    ) {}
     /**
      * Aturan transisi status pesanan manual (terpisah dari pelunasan BE-08).
      * Transisi waiting_payment -> confirmed tetap eksklusif lewat modul pembayaran.
      *
      * @var array<string, array<string, list<string>>>
      */
+
+
     private const TRANSITION_ROLES = [
         'confirmed' => [
             'processing' => ['dapur', 'admin'],
@@ -242,20 +248,31 @@ class OrderService
 
             $lockedOrder->save();
 
+            $historyNotes = $notes ?: "Status pesanan diperbarui ke {$targetStatus}.";
+
             $this->recordStatusHistory(
                 order: $lockedOrder,
                 actor: $actor,
                 previousStatus: $currentStatus,
                 newStatus: $targetStatus,
-                notes: $notes ?: "Status pesanan diperbarui ke {$targetStatus}."
+                notes: $historyNotes
             );
 
-            return $lockedOrder->fresh([
-                'user:id,name,username,phone',
+            $freshOrder = $lockedOrder->fresh([
+                'user:id,name,username,email,phone',
                 'items',
                 'payments' => fn ($q) => $q->latest('id'),
                 'statusHistories' => fn ($q) => $q->with('user:id,name,username,role_id')->orderBy('id'),
             ]);
+
+            $this->notificationService->sendOrderStatusUpdated(
+                order: $freshOrder,
+                previousStatus: $currentStatus,
+                newStatus: $targetStatus,
+                notes: $historyNotes
+            );
+
+            return $freshOrder;
         });
     }
 
@@ -306,20 +323,31 @@ class OrderService
             $lockedOrder->order_status = 'cancelled';
             $lockedOrder->save();
 
+            $historyNotes = $notes ?: 'Pesanan dibatalkan sebelum pembayaran lunas.';
+
             $this->recordStatusHistory(
                 order: $lockedOrder,
                 actor: $actor,
                 previousStatus: $previousStatus,
                 newStatus: 'cancelled',
-                notes: $notes ?: 'Pesanan dibatalkan sebelum pembayaran lunas.'
+                notes: $historyNotes
             );
 
-            return $lockedOrder->fresh([
-                'user:id,name,username,phone',
+            $freshOrder = $lockedOrder->fresh([
+                'user:id,name,username,email,phone',
                 'items',
                 'payments' => fn ($q) => $q->latest('id'),
                 'statusHistories' => fn ($q) => $q->with('user:id,name,username,role_id')->orderBy('id'),
             ]);
+
+            $this->notificationService->sendOrderStatusUpdated(
+                order: $freshOrder,
+                previousStatus: $previousStatus,
+                newStatus: 'cancelled',
+                notes: $historyNotes
+            );
+
+            return $freshOrder;
         });
     }
 

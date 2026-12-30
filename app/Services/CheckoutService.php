@@ -15,6 +15,10 @@ use Illuminate\Validation\ValidationException;
 
 class CheckoutService
 {
+    public function __construct(
+        private readonly OrderNotificationService $notificationService = new OrderNotificationService()
+    ) {}
+
     public function checkout(
         User $user,
         string $paymentMethod,
@@ -152,7 +156,7 @@ class CheckoutService
                 $products->get($productId)->decrement('stock', $qty);
             }
 
-            // Buat record Payment awal (expired_at QRIS akan diisi saat integrasi Midtrans di Tahap 8)
+            // Buat record Payment awal
             Payment::create([
                 'order_id' => $order->id,
                 'payment_method' => $paymentMethod,
@@ -186,7 +190,11 @@ class CheckoutService
                 'notes' => null,
             ]);
 
-            return $order->load(['items', 'payments', 'promotion', 'statusHistories']);
+            $loadedOrder = $order->load(['user', 'items', 'payments', 'promotion', 'statusHistories']);
+
+            $this->notificationService->sendOrderCreated($loadedOrder);
+
+            return $loadedOrder;
         }, 3);
     }
 
