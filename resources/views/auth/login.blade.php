@@ -21,7 +21,7 @@
                 <input type="checkbox" name="remember" value="1" @checked(old('remember'))>
                 Ingat saya
             </label>
-            <a href="#" class="auth-ipk__link">Lupa kata sandi?</a>
+            <a href="{{ url('/forgot-password') }}" class="auth-ipk__link">Lupa kata sandi?</a>
         </div>
 
         <x-button type="submit" size="lg" block>Masuk</x-button>
