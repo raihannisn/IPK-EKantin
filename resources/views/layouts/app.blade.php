@@ -34,6 +34,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ asset('assets/js/app.js') }}?v={{ filemtime(public_path('assets/js/app.js')) }}"></script>
+    <script src="{{ asset('assets/js/upload.js') }}?v={{ filemtime(public_path('assets/js/upload.js')) }}"></script>
 
     @if (session('success') || session('error'))
         <script>
