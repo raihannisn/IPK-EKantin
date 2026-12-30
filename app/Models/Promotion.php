@@ -41,4 +41,29 @@ class Promotion extends Model
     {
         return $this->hasMany(Order::class);
     }
+
+    public function isCurrentlyActive(): bool
+    {
+        return (bool) $this->is_active
+            && now()->between($this->start_date, $this->end_date);
+    }
+
+    public function calculateDiscount(float $subtotal): float
+    {
+        if (! $this->isCurrentlyActive() || $subtotal < (float) $this->min_order_amount) {
+            return 0.0;
+        }
+
+        if ($this->discount_type === 'percentage') {
+            $discount = round($subtotal * ((float) $this->discount_value / 100), 2);
+
+            if ($this->max_discount !== null) {
+                $discount = min($discount, (float) $this->max_discount);
+            }
+        } else {
+            $discount = (float) $this->discount_value;
+        }
+        // biarga melibihi subtotal
+        return round(min($discount, $subtotal), 2);
+    }
 }

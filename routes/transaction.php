@@ -1,2 +1,19 @@
 <?php
 
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware(['auth', 'role:pembeli'])->group(function () {
+    Route::prefix('cart')->name('cart.')->group(function () {
+        Route::get('/', [CartController::class, 'index'])->name('index');
+        Route::post('/items', [CartController::class, 'store'])->name('items.store');
+        Route::patch('/items/{cartItem}', [CartController::class, 'update'])->name('items.update');
+        Route::delete('/items/{cartItem}', [CartController::class, 'destroy'])->name('items.destroy');
+        Route::delete('/clear', [CartController::class, 'clear'])->name('clear');
+        Route::post('/promo', [CartController::class, 'applyPromo'])->name('promo.apply');
+        Route::delete('/promo', [CartController::class, 'removePromo'])->name('promo.remove');
+    });
+
+    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+});
