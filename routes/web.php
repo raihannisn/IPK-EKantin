@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -20,17 +21,17 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 });
 
 Route::middleware(['auth', 'role:kasir'])->group(function () {
-    Route::get('/kasir/dashboard', fn () => view('dashboard', ['roleLabel' => 'Kasir']))
+    Route::get('/kasir/dashboard', [DashboardController::class, 'cashier'])
         ->name('kasir.dashboard');
 });
 
 Route::middleware(['auth', 'role:dapur'])->group(function () {
-    Route::get('/dapur/dashboard', fn () => view('dashboard', ['roleLabel' => 'Dapur']))
+    Route::get('/dapur/dashboard', [DashboardController::class, 'kitchen'])
         ->name('dapur.dashboard');
 });
 
 Route::middleware(['auth', 'role:pembeli'])->group(function () {
-    Route::get('/pembeli/dashboard', fn () => view('dashboard', ['roleLabel' => 'Pembeli']))
+    Route::get('/pembeli/dashboard', [DashboardController::class, 'customer'])
         ->name('pembeli.dashboard');
 });
 
