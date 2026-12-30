@@ -240,4 +240,44 @@ class DashboardTest extends TestCase
             ->assertViewHas('roleLabel', 'Pembeli')
             ->assertViewHas('dashboardData');
     }
+
+    public function test_dashboard_admin_terhubung_ke_controller_menghitung_metrik_dan_membatasi_role(): void
+    {
+        $admin = $this->createUser($this->adminRole, 'admin_dash');
+        $kasir = $this->createUser($this->kasirRole, 'kasir_dash_admin_block');
+        $pembeli = $this->createUser($this->pembeliRole, 'pembeli_dash_admin');
+
+        $productLowStock = $this->createProduct('Es Teh Manis', 'es-teh-manis', 8000, 4);
+        $productNormal = $this->createProduct('Nasi Goreng', 'nasi-goreng', 22000, 15);
+
+        $order = $this->checkoutOrder($pembeli, $productNormal, 1, 'cash');
+        $this->actingAs($kasir)
+            ->postJson(route('orders.pay.cash.confirm', $order))
+            ->assertOk();
+
+        // Non-admin ditolak 403
+        $this->actingAs($kasir)->getJson(route('admin.dashboard'))->assertForbidden();
+        $this->actingAs($pembeli)->getJson(route('admin.dashboard'))->assertForbidden();
+
+        // Admin JSON mengembalikan stats master data + transaksi
+        $this->actingAs($admin)
+            ->getJson(route('admin.dashboard'))
+            ->assertOk()
+            ->assertJsonPath('dashboard.stats.categories_count', 1)
+            ->assertJsonPath('dashboard.stats.products_count', 2)
+            ->assertJsonPath('dashboard.stats.low_stock_products_count', 1)
+            ->assertJsonPath('dashboard.stats.users_count', 3)
+            ->assertJsonPath('dashboard.stats.orders_count', 1)
+            ->assertJsonPath('dashboard.stats.today_paid_revenue', 22000)
+            ->assertJsonPath('dashboard.low_stock_products.0.id', $productLowStock->id)
+            ->assertJsonPath('dashboard.recent_orders.0.id', $order->id);
+
+        // Request browser tetap 200 OK (fallback aman sebelum view admin.dashboard tersedia)
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertViewHas('stats')
+            ->assertViewHas('recentOrders')
+            ->assertViewHas('lowStockProducts');
+    }
 }
