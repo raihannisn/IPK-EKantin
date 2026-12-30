@@ -115,6 +115,9 @@
                 Keranjang
                 @if (! empty($akun['keranjang']))<span class="drawer-ipk__badge">{{ $akun['keranjang'] }}</span>@endif
             </a>
+            <a href="{{ url('/profil') }}" class="drawer-ipk__link {{ $active === 'profil' ? 'is-active' : '' }}">
+                Profil Saya <i class="bi bi-chevron-right"></i>
+            </a>
 
             <p class="drawer-ipk__label">Pesanan</p>
             <a href="{{ url('/pesanan') }}" class="drawer-ipk__link {{ $active === 'pesanan' ? 'is-active' : '' }}">
