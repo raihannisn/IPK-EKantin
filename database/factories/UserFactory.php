@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -25,11 +26,22 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
+            'role_id' => fn () => Role::firstOrCreate(
+                ['slug' => 'pembeli'],
+                [
+                    'name' => 'Pembeli',
+                    'description' => 'Melihat menu, mengelola keranjang, dan membuat pesanan',
+                    'is_active' => true,
+                ]
+            )->id,
             'name' => fake()->name(),
+            'username' => fake()->unique()->regexify('[a-z]{5}[0-9]{4}'),
+            'phone' => fake()->unique()->numerify('08##########'),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'is_active' => true,
         ];
     }
 
