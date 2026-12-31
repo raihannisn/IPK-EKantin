@@ -1,6 +1,6 @@
 @extends('layouts.buyer')
 
-@section('title', 'Status Pesanan')
+@section('title', 'Status Pesanan ' . ($pesanan['kode'] ?? ''))
 @section('nav_active', 'pesanan')
 
 @push('styles')
@@ -10,38 +10,36 @@
 
 @section('buyer')
 @php
-    // ===== DATA CONTOH. Saat preview, ganti status lewat alamat: /pesanan?status=menunggu|proses|selesai|dibatalkan =====
-    $pesanan = $pesanan ?? [
-        'kode'      => 'IPK-20261227-001',
-        'kode_ambil' => 'A-017',
-        'kantin'    => 'Kedai Bu Inah',
-        'status'    => request('status', 'proses'),
-        'alasan'    => 'Stok menu habis.',
-        'total'     => 29000,
-        'biaya'     => 1000,
-        'struk_url' => null,
-        'items'     => [
-            ['nama' => 'Nasi Goreng Ayam', 'harga' => 18000, 'qty' => 1, 'status' => 'Diproses', 'gambar' => null],
-            ['nama' => 'Es Teh Manis',     'harga' => 5000,  'qty' => 2, 'status' => 'Selesai',  'gambar' => null],
-        ],
-        'riwayat'   => [
-            ['waktu' => '27 Des 2026, 17.20', 'teks' => 'Pesanan sedang dibuat oleh kantin'],
-            ['waktu' => '27 Des 2026, 17.12', 'teks' => 'Pesanan dikonfirmasi kantin'],
-            ['waktu' => '27 Des 2026, 17.10', 'teks' => 'Pembayaran diterima'],
-            ['waktu' => '27 Des 2026, 17.05', 'teks' => 'Pesanan dibuat'],
-        ],
+    $status = $pesanan['status'];
+    $steps  = ['Menunggu Bayar', 'Dikonfirmasi', 'Dimasak', 'Siap Diambil'];
+    $tahap  = match ($status) {
+        'waiting_payment' => 0,
+        'confirmed'       => 1,
+        'processing'      => 2,
+        'ready'           => 3,
+        'completed'       => 4,
+        default           => 0,
+    };
+    $label  = $pesanan['status_label'] ?? '-';
+    $varian = match ($status) {
+        'waiting_payment' => 'pending',
+        'confirmed', 'processing' => 'process',
+        'ready', 'completed' => 'success',
+        'cancelled' => 'danger',
+        default => 'neutral',
+    };
+    $varianItem = [
+        'Menunggu Bayar' => 'pending',
+        'Antre Dapur'    => 'process',
+        'Dimasak'        => 'process',
+        'Siap Diambil'   => 'success',
+        'Selesai'        => 'success',
+        'Dibatalkan'     => 'danger',
     ];
-
-    $status  = $pesanan['status'];
-    // 0 = menunggu, 1 = proses, 3 = semua tahap selesai
-    $tahap   = ['menunggu' => 0, 'proses' => 1, 'selesai' => 3][$status] ?? 0;
-    $label   = ['menunggu' => 'Menunggu Konfirmasi', 'proses' => 'Dalam Proses', 'selesai' => 'Pesanan Selesai', 'dibatalkan' => 'Dibatalkan'][$status] ?? '-';
-    $varian  = ['menunggu' => 'pending', 'proses' => 'process', 'selesai' => 'success', 'dibatalkan' => 'danger'][$status] ?? 'neutral';
-    $varianItem = ['Menunggu' => 'pending', 'Diproses' => 'process', 'Selesai' => 'success', 'Dibatalkan' => 'danger'];
 @endphp
 
 <h1 class="page-title">Status Pesanan</h1>
-<p class="page-subtitle">Pantau pesananmu di sini.</p>
+<p class="page-subtitle">Pantau perkembangan pesanan dan pembayaranmu di sini.</p>
 
 <div class="row g-4">
 
@@ -51,12 +49,12 @@
             <div class="order-head">
                 <div>
                     <h2 class="order-head__code">{{ $pesanan['kode'] }}</h2>
-                    <p class="order-head__sub">{{ $pesanan['kantin'] }}</p>
+                    <p class="order-head__sub">{{ $pesanan['kantin'] }} &bull; {{ $pesanan['tanggal'] }}</p>
                 </div>
                 <x-badge :variant="$varian">{{ $label }}</x-badge>
             </div>
 
-            @if ($status === 'dibatalkan')
+            @if ($status === 'cancelled')
                 <div class="cancel-card">
                     <i class="bi bi-x-circle-fill"></i>
                     <div>
@@ -65,28 +63,38 @@
                     </div>
                 </div>
             @else
-                <x-status-timeline :current="$tahap" />
+                <x-status-timeline :steps="$steps" :current="$tahap" />
             @endif
 
-            
-            @if (! empty($pesanan['kode_ambil']) && in_array($status, ['proses', 'selesai'], true))
+            @if (! empty($pesanan['kode_ambil']) && in_array($status, ['confirmed', 'processing', 'ready', 'completed'], true))
                 <div class="pickup-code">
-                    <small>Kode pengambilan</small>
-                    <strong>{{ $pesanan['kode_ambil'] }}</strong>
-                    <span>Tunjukkan kode ini saat mengambil pesananmu di kantin.</span>
+                    <small>Nomor antrean / pengambilan</small>
+                    <strong>{{ $pesanan['kode'] }}</strong>
+                    <span>Tunjukkan nomor pesanan ini saat mengambil pesananmu di kantin.</span>
                 </div>
+            @endif
+
+            @if (! empty($pesanan['catatan']))
+                <p class="small text-muted mt-3 mb-0">
+                    <strong>Catatan:</strong> {{ $pesanan['catatan'] }}
+                </p>
             @endif
         </section>
 
         <x-side-card title="Item pesanan" icon="bi-bag" class="mt-3">
             @foreach ($pesanan['items'] as $i)
+                @php
+                    $imgUrl = ! empty($i['gambar'])
+                        ? (\Illuminate\Support\Str::startsWith($i['gambar'], ['http://', 'https://']) ? $i['gambar'] : asset($i['gambar']))
+                        : null;
+                @endphp
                 <div class="item-row">
                     <div class="thumb-ipk">
-                        @if (! empty($i['gambar']))<img src="{{ asset($i['gambar']) }}" alt="{{ $i['nama'] }}">@endif
+                        @if ($imgUrl)<img src="{{ $imgUrl }}" alt="{{ $i['nama'] }}">@endif
                     </div>
                     <div class="item-row__body">
                         <strong>{{ $i['nama'] }}</strong>
-                        <small>{{ $i['qty'] }}x</small>
+                        <small>{{ $i['qty'] }}x @ Rp{{ number_format($i['harga'], 0, ',', '.') }}</small>
                     </div>
                     <x-badge :variant="$varianItem[$i['status']] ?? 'neutral'">{{ $i['status'] }}</x-badge>
                     <span class="item-row__price">Rp{{ number_format($i['harga'] * $i['qty'], 0, ',', '.') }}</span>
@@ -103,31 +111,63 @@
         </x-side-card>
     </div>
 
-    {{-- ===== KANAN: struk ===== --}}
+    {{-- ===== KANAN: ringkasan, pembayaran & aksi ===== --}}
     <div class="col-lg-4">
-        <x-side-card title="Struk Pesanan" icon="bi-receipt">
-            <div class="summary-row"><span>Biaya layanan</span><span>Rp{{ number_format($pesanan['biaya'], 0, ',', '.') }}</span></div>
+        <x-side-card title="Ringkasan Pesanan" icon="bi-receipt">
+            <div class="summary-row"><span>Metode</span><span>{{ $pesanan['metode'] }}</span></div>
+            <div class="summary-row"><span>Subtotal</span><span>Rp{{ number_format($pesanan['subtotal'], 0, ',', '.') }}</span></div>
+            @if ($pesanan['diskon'] > 0)
+                <div class="summary-row"><span>Diskon promo</span><span class="text-success">-Rp{{ number_format($pesanan['diskon'], 0, ',', '.') }}</span></div>
+            @endif
             <div class="summary-row summary-row--total">
                 <span>Total</span><span>Rp{{ number_format($pesanan['total'], 0, ',', '.') }}</span>
             </div>
 
-            <div class="mt-3">
+            <div class="d-grid gap-2 mt-3">
+                @if (! empty($isAwaitingPayment))
+                    <x-button variant="gradient" :href="route('orders.show', ['order' => $orderModel, 'view' => 'bayar'])" block>
+                        <i class="bi bi-credit-card me-1"></i> Lanjutkan Pembayaran
+                    </x-button>
+                @endif
+
                 @if ($pesanan['struk_url'])
                     <x-button variant="gradient" :href="$pesanan['struk_url']" block>
-                        <i class="bi bi-download me-1"></i> Unduh struk
+                        <i class="bi bi-receipt me-1"></i> Lihat & Cetak Struk
                     </x-button>
                 @else
                     <button type="button" class="btn-ipk btn-ipk--outline w-100" disabled>
-                        <i class="bi bi-download me-1"></i> Struk belum tersedia
+                        <i class="bi bi-receipt me-1"></i> Struk belum tersedia
                     </button>
-                    <p class="summary-note">Struk muncul setelah pembayaran dikonfirmasi.</p>
+                    <p class="summary-note mb-0">Struk muncul setelah pembayaran lunas.</p>
+                @endif
+
+                @if (! empty($canCancel))
+                    <button type="button" class="btn-ipk btn-ipk--danger w-100"
+                            data-bs-toggle="modal" data-bs-target="#modalBatalkanPesanan">
+                        <i class="bi bi-x-circle me-1"></i> Batalkan Pesanan
+                    </button>
                 @endif
             </div>
         </x-side-card>
 
         <div class="d-grid mt-3">
-            <x-button variant="outline" :href="url('/riwayat')">Lihat Riwayat Pesanan</x-button>
+            <x-button variant="outline" :href="route('orders.index', ['tab' => 'riwayat'])">Lihat Riwayat Pesanan</x-button>
         </div>
     </div>
 </div>
+
+@if (! empty($canCancel))
+    <x-modal id="modalBatalkanPesanan" title="Batalkan pesanan ini?">
+        <form id="formBatalkanPesanan" method="POST" action="{{ route('orders.cancel', $orderModel) }}">
+            @csrf
+            <p class="mb-2">Pesanan <strong>{{ $pesanan['kode'] }}</strong> akan dibatalkan dan stok produk dikembalikan.</p>
+            <textarea name="notes" rows="2" maxlength="500" class="form-control"
+                      placeholder="Alasan pembatalan (opsional)"></textarea>
+        </form>
+        <x-slot:footer>
+            <button type="button" class="btn-ipk btn-ipk--outline btn-ipk--sm" data-bs-dismiss="modal">Tutup</button>
+            <button type="submit" form="formBatalkanPesanan" class="btn-ipk btn-ipk--danger btn-ipk--sm">Ya, Batalkan</button>
+        </x-slot:footer>
+    </x-modal>
+@endif
 @endsection

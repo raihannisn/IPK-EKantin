@@ -1,11 +1,16 @@
 @props(['order'])
 
 @php
-    $kunci   = strtolower(trim((string) ($order['status'] ?? '')));
+    $kunci   = strtolower(trim((string) ($order['status_bayar'] ?? $order['status'] ?? '')));
     $stempel = [
-        'lunas'    => ['LUNAS', 'success'],
-        'menunggu' => ['BELUM DIBAYAR', 'pending'],
-        'gagal'    => ['GAGAL', 'danger'],
+        'lunas'       => ['LUNAS', 'success'],
+        'paid'        => ['LUNAS', 'success'],
+        'menunggu'    => ['BELUM DIBAYAR', 'pending'],
+        'pending'     => ['BELUM DIBAYAR', 'pending'],
+        'gagal'       => ['GAGAL', 'danger'],
+        'failed'      => ['GAGAL', 'danger'],
+        'kedaluwarsa' => ['KEDALUWARSA', 'danger'],
+        'expired'     => ['KEDALUWARSA', 'danger'],
     ][$kunci] ?? null;
     $uang = fn ($n) => 'Rp' . number_format($n, 0, ',', '.');
 @endphp
@@ -33,17 +38,21 @@
     </section>
 
     <section class="receipt-ipk__section">
-        <div class="receipt-ipk__row"><span>Biaya layanan</span><span>{{ $uang($order['biaya']) }}</span></div>
+        @if (! empty($order['diskon']) && $order['diskon'] > 0)
+            <div class="receipt-ipk__row"><span>Subtotal</span><span>{{ $uang($order['subtotal'] ?? ($order['total'] + $order['diskon'])) }}</span></div>
+            <div class="receipt-ipk__row"><span>Diskon promo</span><span class="text-success">-{{ $uang($order['diskon']) }}</span></div>
+        @endif
+        @if (! empty($order['biaya']) && $order['biaya'] > 0)
+            <div class="receipt-ipk__row"><span>Biaya layanan</span><span>{{ $uang($order['biaya']) }}</span></div>
+        @endif
         <div class="receipt-ipk__row receipt-ipk__row--total"><span>Total</span><span>{{ $uang($order['total']) }}</span></div>
 
-        {{-- Khusus tunai: uang diterima dan kembalian (diisi BE, opsional) --}}
         @isset($order['bayar'])
             <div class="receipt-ipk__row"><span>Dibayar</span><span>{{ $uang($order['bayar']) }}</span></div>
             <div class="receipt-ipk__row"><span>Kembalian</span><span>{{ $uang($order['bayar'] - $order['total']) }}</span></div>
         @endisset
     </section>
 
-    {{-- Cap status: hanya tampil kalau statusnya dikenal --}}
     @if ($stempel)
         <span class="receipt-ipk__stamp receipt-ipk__stamp--{{ $stempel[1] }}">{{ $stempel[0] }}</span>
     @endif
