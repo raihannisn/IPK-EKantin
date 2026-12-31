@@ -9,13 +9,16 @@
 ])
 
 @php
-    $tautan = $href ?? ($productId ? url('/produk/' . $productId) : null);
+    $tautan = $href ?? ($productId ? route('catalog.products.show', $productId) : null);
+    $imageUrl = $image
+        ? (\Illuminate\Support\Str::startsWith($image, ['http://', 'https://']) ? $image : asset($image))
+        : null;
 @endphp
 
 <article class="product-ipk {{ $available ? '' : 'is-sold-out' }}">
     <div class="product-ipk__media">
         @if ($image)
-            <img src="{{ asset($image) }}" alt="{{ $name }}" loading="lazy">
+            <img src="{{ $imageUrl }}" alt="{{ $name }}" loading="lazy">
         @endif
     </div>
 

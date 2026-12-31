@@ -1,5 +1,5 @@
 const rupiah = (angka) => 'Rp' + Number(angka).toLocaleString('id-ID');
-
+const csrfToken = () => document.querySelector('meta[name="csrf-token"]')?.content || '';
 
 function hitungKeranjang(panel) {
     let subtotal = 0;
@@ -19,32 +19,101 @@ function hitungKeranjang(panel) {
     if (out) out.textContent = rupiah(subtotal);
 }
 
-
-document.addEventListener('click', (e) => {
+// Stepper (- / +) pada detail produk dan panel keranjang
+document.addEventListener('click', async (e) => {
     const tombol = e.target.closest('[data-qty-minus], [data-qty-plus]');
     if (!tombol) return;
 
     const kotak  = tombol.closest('.qty-ipk');
     const angka  = kotak.querySelector('[data-qty-value]');
+    const lama   = Number(angka.textContent);
     const tambah = tombol.hasAttribute('data-qty-plus');
-    const baru   = Math.max(1, Number(angka.textContent) + (tambah ? 1 : -1));
+    const baru   = Math.max(1, lama + (tambah ? 1 : -1));
+
+    if (baru === lama) return;
 
     angka.textContent = baru;
 
     const panel = tombol.closest('[data-cart]');
     if (panel) hitungKeranjang(panel);
 
-   
     kotak.dispatchEvent(new CustomEvent('qty:change', { bubbles: true, detail: { value: baru } }));
+
+    // Jika berada di item keranjang yang terhubung ke BE, sinkronkan ke database
+    const cartItem = tombol.closest('[data-cart-item]');
+    const updateUrl = cartItem?.dataset.updateUrl;
+    if (!updateUrl) return;
+
+    try {
+        const res = await fetch(updateUrl, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken(),
+            },
+            body: JSON.stringify({ quantity: baru }),
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            angka.textContent = lama;
+            if (panel) hitungKeranjang(panel);
+            window.ipkToast?.('Gagal memperbarui', data.message || 'Stok tidak mencukupi.', 'danger', 2500);
+        }
+    } catch {
+        angka.textContent = lama;
+        if (panel) hitungKeranjang(panel);
+        window.ipkToast?.('Koneksi bermasalah', 'Gagal menghubungi server.', 'danger', 2500);
+    }
 });
 
-
-document.addEventListener('click', (e) => {
+// Tambah produk cepat dari product-card ke POST /cart/items
+document.addEventListener('click', async (e) => {
     const tombol = e.target.closest('[data-add-to-cart]');
     if (!tombol || tombol.disabled) return;
 
-    const badge = document.querySelector('[data-cart-badge]');
-    if (badge) badge.textContent = Number(badge.textContent) + 1;
+    const productId = Number(tombol.dataset.addToCart);
+    if (!productId) return;
 
-    window.ipkToast?.('Ditambahkan', 'Menu masuk ke keranjang.', 'success', 2000);
+    const container = tombol.closest('[data-cart-add-url]');
+    const addUrl = container?.dataset.cartAddUrl || '/cart/items';
+    const loginUrl = container?.dataset.loginUrl || '/login';
+
+    tombol.disabled = true;
+
+    try {
+        const res = await fetch(addUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken(),
+            },
+            body: JSON.stringify({ product_id: productId, quantity: 1 }),
+        });
+
+        if (res.status === 401) {
+            window.location.href = loginUrl;
+            return;
+        }
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+            window.ipkToast?.('Tidak dapat menambahkan', data.message || 'Gagal menambahkan ke keranjang.', 'danger', 2500);
+            return;
+        }
+
+        window.ipkToast?.('Ditambahkan', data.message || 'Menu masuk ke keranjang.', 'success', 1500);
+
+        // Jika ada panel keranjang di halaman (misal Beranda), muat ulang agar daftar item sinkron dengan DB
+        if (document.querySelector('[data-cart]')) {
+            setTimeout(() => window.location.reload(), 450);
+        }
+    } catch {
+        window.ipkToast?.('Koneksi bermasalah', 'Gagal menghubungi server.', 'danger', 2500);
+    } finally {
+        tombol.disabled = false;
+    }
 });

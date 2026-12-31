@@ -1,48 +1,42 @@
 @extends('layouts.buyer')
 
 @section('title', 'Beranda')
-@section('nav_active', 'beranda')
+@section('nav_active', request()->routeIs('catalog.products.index') ? 'kantin' : 'beranda')
 
 @section('buyer')
 @php
-    // ===== DATA CONTOH. Kalau BE sudah mengirim variabelnya dari Controller, bagian ini otomatis diabaikan =====
-    $banner   = $banner ?? null;     // path gambar banner promo, contoh: assets/images/banner.jpg
-    $kategori = $kategori ?? ['Semua', 'Makanan', 'Minuman', 'Camilan', 'Lainnya'];
-
-    $produk = $produk ?? (new \Illuminate\Pagination\LengthAwarePaginator(
-        [
-            ['id' => 1, 'nama' => 'Nasi Goreng Ayam', 'harga' => 18000, 'meta' => ['Makanan', 'Kedai Bu Inah'],   'gambar' => null, 'tersedia' => true],
-            ['id' => 2, 'nama' => 'Es Teh Manis',     'harga' => 5000,  'meta' => ['Minuman', 'Kedai Bu Inah'],   'gambar' => null, 'tersedia' => true],
-            ['id' => 3, 'nama' => 'Mie Ayam Bakso',   'harga' => 15000, 'meta' => ['Makanan', 'Kantin Pak Budi'], 'gambar' => null, 'tersedia' => true],
-            ['id' => 4, 'nama' => 'Pisang Goreng',    'harga' => 8000,  'meta' => ['Camilan', 'Kantin Pak Budi'], 'gambar' => null, 'tersedia' => false],
-        ],
-        12, 4, 1, ['path' => url()->current()]
-    ))->appends(request()->query());
-
-    $keranjang = $keranjang ?? [
-        ['id' => 1, 'nama' => 'Nasi Goreng Ayam', 'kantin' => 'Kedai Bu Inah', 'harga' => 18000, 'qty' => 1, 'gambar' => null],
-        ['id' => 2, 'nama' => 'Es Teh Manis',     'kantin' => 'Kedai Bu Inah', 'harga' => 5000,  'qty' => 2, 'gambar' => null],
+    $banner      = $banner ?? null;
+    $activeCatId = request()->filled('category_id') ? (int) request('category_id') : null;
+    $urutan      = [
+        'terbaru'  => 'Terbaru',
+        'termurah' => 'Harga termurah',
+        'termahal' => 'Harga termahal',
+        'nama'     => 'Nama A-Z',
     ];
-
-    $kantinFavorit = $kantinFavorit ?? [
-        ['nama' => 'Kedai Bu Inah',    'sub' => 'Kantin A • Buka', 'rating' => 4.8, 'gambar' => null],
-        ['nama' => 'Kantin Pak Budi',  'sub' => 'Kantin B • Buka', 'rating' => 4.5, 'gambar' => null],
-    ];
-
-    $urutan = ['terbaru' => 'Terbaru', 'termurah' => 'Harga termurah', 'termahal' => 'Harga termahal', 'nama' => 'Nama A-Z'];
+    $user        = auth()->user();
+    $isBuyer     = ! $user || $user->role?->slug === 'pembeli';
+    $checkoutUrl = $user ? route('cart.index') : route('login');
 @endphp
 
-<div class="row g-4">
+<div class="row g-4"
+     data-cart-add-url="{{ route('cart.items.store') }}"
+     data-login-url="{{ route('login') }}">
 
     {{-- ===== KOLOM KIRI: pencarian, banner, daftar menu ===== --}}
     <div class="col-lg-8">
-        <x-search-bar />
+        <x-search-bar name="q" :action="url()->current()" />
 
         <div class="hero-ipk mt-3" @if ($banner) style="background-image: url('{{ asset($banner) }}')" @endif>
             <div class="chip-list">
-                @foreach ($kategori as $k)
-                    <x-chip :active="request('kategori', 'Semua') === $k"
-                            :href="request()->fullUrlWithQuery(['kategori' => $k, 'page' => null])">{{ $k }}</x-chip>
+                <x-chip :active="$activeCatId === null"
+                        :href="request()->fullUrlWithQuery(['category_id' => null, 'page' => null])">
+                    Semua
+                </x-chip>
+                @foreach ($categories as $cat)
+                    <x-chip :active="$activeCatId === $cat->id"
+                            :href="request()->fullUrlWithQuery(['category_id' => $cat->id, 'page' => null])">
+                        {{ $cat->name }}
+                    </x-chip>
                 @endforeach
             </div>
         </div>
@@ -50,15 +44,14 @@
         {{-- ===== JUDUL: REKOMENDASI MENU ===== --}}
         <div class="section-head">
             <h2 class="section-head__title">Menu Populer!</h2>
-            <a href="{{ url('/kantin') }}" class="link-ipk">Lihat semua...</a>
+            <a href="{{ route('catalog.products.index') }}" class="link-ipk">Lihat semua...</a>
         </div>
 
         {{-- ===== URUTKAN ===== --}}
         <div class="toolbar-ipk mb-3">
-            <form method="GET" action="{{ url('/') }}" class="toolbar-ipk__sort">
-                {{-- bawa pencarian dan kategori yang sedang aktif --}}
-                @foreach (['q', 'kategori'] as $kunci)
-                    @if (request($kunci))
+            <form method="GET" action="{{ url()->current() }}" class="toolbar-ipk__sort">
+                @foreach (['q', 'search', 'category_id'] as $kunci)
+                    @if (request()->filled($kunci))
                         <input type="hidden" name="{{ $kunci }}" value="{{ request($kunci) }}">
                     @endif
                 @endforeach
@@ -76,8 +69,11 @@
         <div class="row g-4">
             @forelse ($produk as $p)
                 <div class="col-12 col-md-6">
-                    <x-product-card :name="$p['nama']" :price="$p['harga']" :meta="$p['meta']"
-                                    :image="$p['gambar']" :product-id="$p['id']"
+                    <x-product-card :name="$p['nama']"
+                                    :price="$p['harga']"
+                                    :meta="$p['meta']"
+                                    :image="$p['gambar']"
+                                    :product-id="$p['id']"
                                     :available="$p['tersedia']" />
                 </div>
             @empty
@@ -88,7 +84,7 @@
             @endforelse
         </div>
 
-        {{-- ===== NOMOR HALAMAN (hanya kalau datanya berhalaman) ===== --}}
+        {{-- ===== NOMOR HALAMAN ===== --}}
         @if ($produk instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator && $produk->hasPages())
             <div class="mt-4 d-flex justify-content-center">
                 <x-pagination :paginator="$produk" />
@@ -96,18 +92,28 @@
         @endif
     </div>
 
-    {{-- ===== KOLOM KANAN: keranjang, kupon, kantin favorit ===== --}}
+    {{-- ===== KOLOM KANAN: keranjang & kategori ===== --}}
     <div class="col-lg-4">
-        <x-cart-panel :items="$keranjang" :checkout-url="url('/checkout')" />
+        @if ($isBuyer)
+            <x-cart-panel :items="$keranjang" :checkout-url="$checkoutUrl" />
+        @else
+            <section class="card-ipk">
+                <h2 class="card-ipk__title mb-2"><i class="bi bi-speedometer2"></i> Mode {{ $user->role?->name }}</h2>
+                <p class="text-muted small mb-3">Keranjang belanja hanya tersedia untuk akun Pembeli.</p>
+                <x-button variant="gradient" :href="route($user->dashboardRoute())" block>Buka Dashboard</x-button>
+            </section>
+        @endif
 
-        <x-side-card title="Kupon Spesial!" icon="bi-gift" more="#" class="mt-3">
-            <div class="coupon-ipk"></div>
-        </x-side-card>
-
-        <x-side-card title="Kantin Favorit!" icon="bi-star-fill" :more="url('/kantin')" class="mt-3">
-            @foreach ($kantinFavorit as $k)
-                <x-mini-item :name="$k['nama']" :sub="$k['sub']" :rating="$k['rating']" :image="$k['gambar']" />
-            @endforeach
+        <x-side-card title="Kategori Menu" icon="bi-grid" :more="route('catalog.products.index')" class="mt-3">
+            @forelse ($categories as $cat)
+                <a href="{{ route('catalog.products.index', ['category_id' => $cat->id]) }}" class="text-decoration-none text-reset d-block">
+                    <x-mini-item :name="$cat->name"
+                                 :sub="($cat->products_count ?? 0) . ' menu tersedia'"
+                                 :image="$cat->image ? (\Illuminate\Support\Str::startsWith($cat->image, ['http://', 'https://', 'assets/', 'storage/']) ? $cat->image : 'storage/' . ltrim($cat->image, '/')) : null" />
+                </a>
+            @empty
+                <p class="text-muted small mb-0">Belum ada kategori aktif.</p>
+            @endforelse
         </x-side-card>
     </div>
 

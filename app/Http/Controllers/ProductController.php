@@ -19,11 +19,10 @@ class ProductController extends Controller
     {
         $query = Product::query()
             ->with('category')
-            ->where('is_available', true)
-            ->where('stock', '>', 0);
+            ->where('is_available', true);
 
-        if ($request->filled('search')) {
-            $search = $request->string('search')->trim();
+        $search = trim((string) ($request->input('q', $request->input('search', ''))));
+        if ($search !== '') {
             $query->where('name', 'like', "%{$search}%");
         }
 
@@ -31,10 +30,41 @@ class ProductController extends Controller
             $query->where('category_id', $request->integer('category_id'));
         }
 
-        $products = $query->latest()->paginate(12)->withQueryString();
-        $categories = Category::query()->where('is_active', true)->orderBy('name')->get();
+        match ($request->string('urutan')->toString()) {
+            'termurah' => $query->orderBy('price', 'asc'),
+            'termahal' => $query->orderBy('price', 'desc'),
+            'nama'     => $query->orderBy('name', 'asc'),
+            default    => $query->latest(),
+        };
 
-        return view('catalog.products.index', compact('products', 'categories'));
+        $products = $query->paginate(12)->withQueryString();
+
+        $produk = $products->through(function (Product $product): array {
+            $meta = array_values(array_filter([
+                $product->category?->name,
+                $product->stock > 0 ? "Stok {$product->stock}" : 'Stok habis',
+            ]));
+
+            return [
+                'id'       => $product->id,
+                'nama'     => $product->name,
+                'harga'    => (float) $product->price,
+                'stok'     => (int) $product->stock,
+                'meta'     => $meta,
+                'gambar'   => $this->formatImagePath($product->image),
+                'tersedia' => $product->is_available && $product->stock > 0,
+            ];
+        });
+
+        $categories = Category::query()
+            ->where('is_active', true)
+            ->withCount(['products' => fn ($q) => $q->where('is_available', true)->where('stock', '>', 0)])
+            ->orderBy('name')
+            ->get();
+
+        $keranjang = $this->getBuyerCartItems($request);
+
+        return view('buyer.beranda', compact('products', 'produk', 'categories', 'keranjang'));
     }
 
     public function catalogShow(Product $product): View
@@ -42,7 +72,19 @@ class ProductController extends Controller
         abort_unless($product->is_available, 404);
         $product->load('category');
 
-        return view('catalog.products.show', compact('product'));
+        $produk = [
+            'id'          => $product->id,
+            'nama'        => $product->name,
+            'harga'       => (float) $product->price,
+            'stok'        => (int) $product->stock,
+            'deskripsi'   => $product->description,
+            'gambar'      => $this->formatImagePath($product->image),
+            'category_id' => $product->category_id,
+            'kategori'    => $product->category?->name ?? 'Menu',
+            'tersedia'    => $product->is_available && $product->stock > 0,
+        ];
+
+        return view('buyer.produk.show', compact('product', 'produk'));
     }
 
     public function index(Request $request): View
@@ -204,5 +246,46 @@ class ProductController extends Controller
         }
 
         return $slug;
+    }
+
+    private function formatImagePath(?string $path): ?string
+    {
+        if (! $path) {
+            return null;
+        }
+
+        if (Str::startsWith($path, ['http://', 'https://', 'assets/', 'storage/'])) {
+            return $path;
+        }
+
+        return 'storage/' . ltrim($path, '/');
+    }
+
+    private function getBuyerCartItems(Request $request): array
+    {
+        $user = $request->user();
+        if (! $user || $user->role?->slug !== 'pembeli') {
+            return [];
+        }
+
+        $cart = $user->cart;
+        if (! $cart) {
+            return [];
+        }
+
+        $cart->load(['items.product.category']);
+
+        return $cart->items->map(function ($item): array {
+            return [
+                'id'           => $item->id,
+                'cart_item_id' => $item->id,
+                'product_id'   => $item->product_id,
+                'nama'         => $item->product?->name ?? 'Produk',
+                'kantin'       => $item->product?->category?->name ?? 'Menu Kantin',
+                'harga'        => (float) ($item->product?->price ?? $item->unit_price),
+                'qty'          => (int) $item->quantity,
+                'gambar'       => $this->formatImagePath($item->product?->image),
+            ];
+        })->values()->all();
     }
 }

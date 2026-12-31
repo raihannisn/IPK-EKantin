@@ -1,68 +1,57 @@
 @extends('layouts.buyer')
 
-@section('title', 'Detail Menu')
+@section('title', $produk['nama'] ?? 'Detail Menu')
 @section('nav_active', 'kantin')
 @section('nav_cart', '1')
 
 @push('scripts')
 <script>
-    // Jumlah di stepper (- 1 +) disalin ke kolom tersembunyi "jumlah" supaya ikut terkirim saat form disubmit.
     document.addEventListener('qty:change', (e) => {
         const form = e.target.closest('[data-product-form]');
         if (!form) return;
-        form.querySelector('[name="jumlah"]').value = e.detail.value;
+        const qtyInput = form.querySelector('[name="quantity"]');
+        if (qtyInput) qtyInput.value = e.detail.value;
     });
 </script>
 @endpush
 
 @section('buyer')
 @php
-    // ===== DATA CONTOH. Otomatis diabaikan kalau BE mengirim $produk =====
-    $produk = $produk ?? [
-        'id'        => 1,
-        'nama'      => 'Nasi Goreng Ayam',
-        'harga'     => 18000,
-        'deskripsi' => 'Nasi goreng dengan potongan ayam, telur, dan sayuran segar. Disajikan hangat dengan kerupuk dan acar.',
-        'gambar'    => null,
-        'kategori'  => 'Makanan',
-        'kantin_id' => 1,
-        'kantin'    => 'Kedai Bu Inah',
-        'rating'    => 4.8,
-        'tersedia'  => true,
-    ];
+    $user = auth()->user();
+    $isBuyer = $user && $user->role?->slug === 'pembeli';
+    $imageUrl = ! empty($produk['gambar'])
+        ? (\Illuminate\Support\Str::startsWith($produk['gambar'], ['http://', 'https://']) ? $produk['gambar'] : asset($produk['gambar']))
+        : null;
 @endphp
 
 {{-- ===== JEJAK HALAMAN ===== --}}
 <nav class="crumb-ipk" aria-label="Jejak halaman">
-    <a href="{{ url('/kantin') }}">Kantin</a>
+    <a href="{{ route('home') }}">Beranda</a>
     <i class="bi bi-chevron-right"></i>
-    <a href="{{ url('/kantin/' . $produk['kantin_id']) }}">{{ $produk['kantin'] }}</a>
+    <a href="{{ route('catalog.products.index', ['category_id' => $produk['category_id'] ?? null]) }}">{{ $produk['kategori'] }}</a>
     <i class="bi bi-chevron-right"></i>
     <span>{{ $produk['nama'] }}</span>
 </nav>
 
 <article class="detail-produk">
     <div class="detail-produk__media">
-        @if ($produk['gambar'])
-            <img src="{{ asset($produk['gambar']) }}" alt="{{ $produk['nama'] }}">
+        @if ($imageUrl)
+            <img src="{{ $imageUrl }}" alt="{{ $produk['nama'] }}">
         @endif
     </div>
 
     <div>
         <h1 class="detail-produk__name">{{ $produk['nama'] }}</h1>
-        <a class="link-ipk detail-produk__kantin" href="{{ url('/kantin/' . $produk['kantin_id']) }}">
-            <i class="bi bi-shop me-1"></i>{{ $produk['kantin'] }}
+        <a class="link-ipk detail-produk__kantin" href="{{ route('catalog.products.index', ['category_id' => $produk['category_id'] ?? null]) }}">
+            <i class="bi bi-tag me-1"></i>{{ $produk['kategori'] }}
         </a>
 
         <div class="detail-produk__meta">
             <x-badge variant="neutral">{{ $produk['kategori'] }}</x-badge>
             @if ($produk['tersedia'])
-                <x-badge variant="success">Tersedia</x-badge>
+                <x-badge variant="success">Tersedia (Stok {{ $produk['stok'] }})</x-badge>
             @else
                 <x-badge variant="danger">Habis</x-badge>
-            @endif
-            @if (isset($produk['rating']))
-                <span class="detail-produk__rating"><i class="bi bi-star-fill"></i> {{ number_format($produk['rating'], 1) }}</span>
             @endif
         </div>
 
@@ -71,23 +60,30 @@
         <p class="detail-produk__desc">{{ $produk['deskripsi'] ?: 'Belum ada deskripsi untuk menu ini.' }}</p>
 
         <div class="detail-produk__buy">
-            @if ($produk['tersedia'])
-                <form method="POST" action="{{ url('/keranjang') }}" data-product-form data-loading>
+            @if (! $produk['tersedia'])
+                <button type="button" class="btn-ipk btn-ipk--outline" disabled>Menu sedang tidak tersedia</button>
+            @elseif (! $user)
+                <x-button variant="gradient" :href="route('login')">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Masuk untuk Memesan
+                </x-button>
+            @elseif (! $isBuyer)
+                <button type="button" class="btn-ipk btn-ipk--outline" disabled>Khusus akun Pembeli</button>
+            @else
+                <form method="POST" action="{{ route('cart.items.store') }}" data-product-form data-loading>
                     @csrf
-                    <input type="hidden" name="produk_id" value="{{ $produk['id'] }}">
-                    <input type="hidden" name="jumlah" value="1">
+                    <input type="hidden" name="product_id" value="{{ $produk['id'] }}">
+                    <input type="hidden" name="quantity" value="1">
 
                     <x-qty-stepper :value="1" />
                     <button type="submit" class="btn-ipk btn-ipk--gradient">
                         <i class="bi bi-cart-plus me-1"></i> Tambah ke Keranjang
                     </button>
                 </form>
-                @error('jumlah')<div class="text-danger small w-100">{{ $message }}</div>@enderror
-            @else
-                <button type="button" class="btn-ipk btn-ipk--outline" disabled>Menu sedang tidak tersedia</button>
+                @error('quantity')<div class="text-danger small w-100">{{ $message }}</div>@enderror
+                @error('cart')<div class="text-danger small w-100">{{ $message }}</div>@enderror
             @endif
 
-            <x-button variant="outline" :href="url('/kantin/' . $produk['kantin_id'])">Kembali ke menu</x-button>
+            <x-button variant="outline" :href="route('catalog.products.index')">Kembali ke menu</x-button>
         </div>
     </div>
 </article>

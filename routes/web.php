@@ -4,11 +4,14 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ProductController;
 use App\Http\Controllers\AdminDashboardController;
 
 Route::get('/', function () {
     return view('welcome');
 });
+
+Route::get('/', [ProductController::class, 'catalog'])->name('home');
 
 // Fallback /dashboard bawaan navbar Breeze -> otomatis arahkan sesuai role
 Route::get('/dashboard', function (Request $request) {
