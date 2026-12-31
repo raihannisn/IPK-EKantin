@@ -1,0 +1,20 @@
+body.error-page { min-height: 100vh; display: flex; flex-direction: column; }
+
+.error-head { padding: .9rem clamp(1rem, 5vw, 4.5rem); background: #fff; box-shadow: var(--ipk-shadow-nav); }
+.error-head img { height: 44px; width: auto; }
+
+.error-main { flex: 1; display: grid; place-items: center; padding: 2rem 1rem; }
+.error-card { max-width: 520px; text-align: center; }
+.error-card__icon { font-size: 2.5rem; color: var(--ipk-primary); }
+.error-card__code {
+    font-size: clamp(4.5rem, 16vw, 8rem);
+    font-weight: 700;
+    line-height: 1;
+    background: var(--ipk-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.error-card__title { margin: .5rem 0 .25rem; font-size: var(--ipk-fs-title); font-weight: 700; color: var(--ipk-heading); }
+.error-card__text { margin-bottom: 1.5rem; color: var(--ipk-text-muted); }
+.error-card__actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; }

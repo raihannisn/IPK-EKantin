@@ -1,25 +1,26 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
-    </div>
+@extends('layouts.auth')
 
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+@section('title', 'Lupa Kata Sandi')
 
-    <form method="POST" action="{{ route('password.email') }}">
+@section('auth')
+    <img src="{{ asset('assets/logos/logo-ipk.png') }}" alt="IPK" class="auth-ipk__logo">
+    <h1 class="auth-ipk__title">Lupa Kata Sandi?</h1>
+    <p class="auth-ipk__subtitle">Masukkan email akunmu. Kami akan mengirim tautan untuk mengatur ulang kata sandi.</p>
+
+    @if (session('status'))
+        <div class="alert alert-success small" role="alert">{{ session('status') }}</div>
+    @endif
+
+    <form method="POST" action="{{ url('/forgot-password') }}" data-loading>
         @csrf
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
+        <x-input name="email" type="email" icon="bi-envelope" placeholder="Email"
+                 autocomplete="email" required autofocus />
 
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
-        </div>
+        <x-button type="submit" size="lg" block>Kirim Tautan</x-button>
     </form>
-</x-guest-layout>
+
+    <p class="auth-ipk__switch">
+        Ingat kata sandimu? <a href="{{ url('/login') }}" class="auth-ipk__link">Kembali masuk</a>
+    </p>
+@endsection

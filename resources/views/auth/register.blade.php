@@ -1,66 +1,35 @@
-<x-guest-layout>
-    <form method="POST" action="{{ route('register') }}">
+@extends('layouts.auth')
+
+@section('title', 'Buat akun')
+
+@section('auth')
+    <h1 class="auth-ipk__title auth-ipk__title--lg">Buat akun</h1>
+
+    <form method="POST" action="{{ url('/register') }}" data-loading>
         @csrf
 
-        <!-- Name -->
-        <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
-            <x-input-error :messages="$errors->get('name')" class="mt-2" />
-        </div>
+        <x-input name="name" icon="bi-person" placeholder="Nama lengkap"
+                 autocomplete="name" required />
 
-        <!-- Username -->
-        <div class="mt-4">
-            <x-input-label for="username" :value="__('Username')" />
-            <x-text-input id="username" class="block mt-1 w-full" type="text" name="username" :value="old('username')" required autocomplete="username" />
-            <x-input-error :messages="$errors->get('username')" class="mt-2" />
-        </div>
+        <x-input name="username" icon="bi-person" placeholder="Username"
+                 help="Dipakai untuk masuk. Tidak boleh sama dengan pengguna lain."
+                 autocomplete="username" required />
 
-        <!-- Phone -->
-        <div class="mt-4">
-            <x-input-label for="phone" :value="__('No. Telepon')" />
-            <x-text-input id="phone" class="block mt-1 w-full" type="text" name="phone" :value="old('phone')" required autocomplete="tel" />
-            <x-input-error :messages="$errors->get('phone')" class="mt-2" />
-        </div>
+        <x-input name="email" type="email" icon="bi-at" placeholder="Email"
+                 help="Contoh: nama@kampus.ac.id" autocomplete="email" required />
 
-        <!-- Email Address -->
-        <div class="mt-4">
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
+        <x-input name="password" type="password" icon="bi-lock" placeholder="Kata sandi"
+                 help="Minimal 8 karakter." autocomplete="new-password" required minlength="8" />
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
+        <x-input name="password_confirmation" type="password" icon="bi-lock"
+                 placeholder="Ulangi kata sandi" autocomplete="new-password" required />
 
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                            type="password"
-                            name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}">
-                {{ __('Already registered?') }}
-            </a>
-
-            <x-primary-button class="ms-4">
-                {{ __('Register') }}
-            </x-primary-button>
-        </div>
+        <x-button type="submit" size="lg" block>Buat akun</x-button>
     </form>
-</x-guest-layout>
+
+    <div class="auth-ipk__divider">atau</div>
+
+    <p class="auth-ipk__switch">
+        Sudah punya akun? <a href="{{ url('/login') }}" class="auth-ipk__link">Masuk</a>
+    </p>
+@endsection

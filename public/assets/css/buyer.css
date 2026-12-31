@@ -1,0 +1,238 @@
+/* ===== KERANGKA HALAMAN PEMBELI ===== */
+.page-ipk { max-width: 1360px; margin: 0 auto; padding: 1.5rem clamp(1rem, 5vw, 4.5rem) 3rem; }
+.page-title { margin: 0; font-size: var(--ipk-fs-title); font-weight: 700; color: #1a0a05; }
+.page-subtitle { margin: 0 0 1rem; font-size: var(--ipk-fs-sm); font-style: italic; }
+.link-ipk { font-size: var(--ipk-fs-sm); color: var(--ipk-link); text-decoration: none; }
+.link-ipk:hover { text-decoration: underline; }
+
+.thumb-ipk {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    border-radius: var(--ipk-radius-sm);
+    background: var(--ipk-placeholder);
+    overflow: hidden;
+}
+.thumb-ipk img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ===== BANNER (hero) ===== */
+.hero-ipk {
+    display: flex;
+    align-items: flex-end;
+    min-height: 250px;
+    padding: 1rem;
+    background: var(--ipk-placeholder) center / cover;
+    border-radius: var(--ipk-radius-md);
+}
+
+/* ===== KARTU SAMPING (keranjang, kupon, favorit) ===== */
+.card-ipk {
+    padding: 1rem;
+    background: var(--ipk-surface);
+    border-radius: var(--ipk-radius-md);
+    box-shadow: var(--ipk-shadow-soft);
+}
+.card-ipk__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: .75rem; }
+.card-ipk__title { display: flex; align-items: center; gap: .6rem; margin: 0; font-size: var(--ipk-fs-base); font-weight: 700; }
+.card-ipk__title i { font-size: 1.5rem; }
+.card-ipk__more { font-size: .7rem; color: var(--ipk-link); text-decoration: none; }
+.card-ipk__more:hover { text-decoration: underline; }
+.card-ipk__note { margin: -.4rem 0 .75rem; font-size: .6rem; font-style: italic; color: var(--ipk-text-muted); }
+
+.coupon-ipk { height: 90px; border-radius: var(--ipk-radius-sm); background: var(--ipk-placeholder); overflow: hidden; }
+.coupon-ipk--tall { height: 230px; }
+.coupon-ipk img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ===== PANEL KERANJANG ===== */
+.cart-panel { box-shadow: var(--ipk-shadow); }
+.cart-item,
+.mini-item {
+    display: flex;
+    gap: .75rem;
+    padding: .6rem;
+    margin-bottom: .6rem;
+    background: var(--ipk-surface);
+    border: 2px solid #e6e6e6;
+    border-radius: var(--ipk-radius-md);
+    box-shadow: var(--ipk-shadow-soft);
+}
+.cart-item__body { flex: 1; min-width: 0; }
+.cart-item__body strong,
+.mini-item__body strong { display: block; font-size: .8rem; }
+.cart-item__body small,
+.mini-item__body small { font-size: .7rem; color: var(--ipk-text-muted); }
+.cart-item__side { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; }
+.cart-item__price { font-size: .75rem; font-weight: 600; color: var(--ipk-price); }
+.cart-panel__sum {
+    display: flex;
+    justify-content: space-between;
+    margin: .75rem 0;
+    padding-top: .6rem;
+    border-top: 1px solid var(--ipk-border);
+    font-size: var(--ipk-fs-sm);
+    font-weight: 700;
+}
+
+/* Tombol jumlah (- 1 +) */
+.qty-ipk {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    min-width: 84px;
+    padding: 2px 10px;
+    background: var(--ipk-placeholder);
+    border-radius: var(--ipk-radius-pill);
+    font-size: .75rem;
+}
+.qty-ipk__btn { padding: 0 2px; border: 0; background: none; font-weight: 700; line-height: 1; color: var(--ipk-text-muted); }
+.qty-ipk__btn:hover { color: var(--ipk-text); }
+.qty-ipk__value { min-width: 1.2ch; text-align: center; font-weight: 600; }
+
+/* ITEM MINI (favorit) */
+.mini-item { align-items: center; color: var(--ipk-text); text-decoration: none; }
+.mini-item:last-child { margin-bottom: 0; }
+.mini-item:hover { color: var(--ipk-text); border-color: var(--ipk-primary); }
+.mini-item__body { flex: 1; min-width: 0; }
+.mini-item__rating { align-self: flex-start; font-size: .75rem; font-weight: 700; }
+.mini-item__rating i { color: var(--ipk-star); }
+
+/* KARTU KANTIN */
+.kantin-card {
+    display: flex;
+    min-height: 165px;
+    margin-bottom: .75rem;
+    background: var(--ipk-surface);
+    border-radius: var(--ipk-radius-sm);
+    box-shadow: var(--ipk-shadow-soft);
+    overflow: hidden;
+}
+.kantin-card__media { flex: 0 0 240px; background: var(--ipk-placeholder); }
+.kantin-card__media img { width: 100%; height: 100%; object-fit: cover; }
+.kantin-card__body { flex: 1; display: flex; flex-direction: column; gap: .6rem; padding: 1.1rem 1.25rem; }
+.kantin-card__name { margin: 0; font-size: var(--ipk-fs-lg); font-weight: 700; color: var(--ipk-heading); }
+.kantin-card__meta { display: flex; flex-wrap: wrap; gap: .5rem; }
+.kantin-card__action { margin-top: auto; align-self: flex-end; }
+@media (max-width: 575.98px) {
+    .kantin-card { flex-direction: column; }
+    .kantin-card__media { flex-basis: 140px; }
+}
+
+/*  HEADER KANTIN (halaman Menu Kantin)  */
+.kantin-head {
+    display: flex;
+    gap: 1.5rem;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    background: var(--ipk-surface);
+    border-radius: var(--ipk-radius-md);
+    box-shadow: var(--ipk-shadow-soft);
+}
+.kantin-head__media { flex: 0 0 280px; height: 180px; background: var(--ipk-placeholder); border-radius: var(--ipk-radius-sm); overflow: hidden; }
+.kantin-head__media img { width: 100%; height: 100%; object-fit: cover; }
+.kantin-head__body { flex: 1; display: flex; flex-direction: column; gap: .5rem; }
+.kantin-head__name { margin: 0; font-size: var(--ipk-fs-title); font-weight: 700; color: var(--ipk-heading); }
+.kantin-head__rating { font-weight: 700; }
+.kantin-head__rating i { color: var(--ipk-star); }
+.kantin-head__actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: auto; }
+@media (max-width: 767.98px) {
+    .kantin-head { flex-direction: column; }
+    .kantin-head__media { flex-basis: auto; width: 100%; }
+}
+
+/*  TOMBOL KERANJANG MELAYANG */
+.cart-fab {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    z-index: 1030;
+    width: 60px;
+    height: 60px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ipk-gradient);
+    color: #fff;
+    font-size: 1.6rem;
+    box-shadow: var(--ipk-shadow);
+}
+.cart-fab:hover { filter: brightness(1.08); }
+.cart-fab__badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 5px;
+    display: grid;
+    place-items: center;
+    border-radius: var(--ipk-radius-pill);
+    background: var(--ipk-danger);
+    font-size: .7rem;
+    font-weight: 700;
+}
+
+/* Keranjang di dalam popup: tanpa kartu & judul ganda */
+.cart-panel--bare { padding: 0; background: none; box-shadow: none; }
+
+/* TOMBOL HAPUS ITEM */
+.btn-remove {
+    padding: 2px 5px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    line-height: 1;
+    color: var(--ipk-text-muted);
+}
+.btn-remove:hover { color: var(--ipk-danger); background: var(--ipk-surface-pink); }
+
+/* ===== BARIS URUTKAN (sorting) ===== */
+.toolbar-ipk { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.toolbar-ipk__sort { display: flex; align-items: center; gap: .5rem; margin: 0; }
+.toolbar-ipk__sort label { margin: 0; font-size: var(--ipk-fs-sm); font-weight: 600; }
+.toolbar-ipk__sort .form-select { width: auto; min-width: 170px; }
+
+/* ===== JEJAK HALAMAN (breadcrumb) ===== */
+.crumb-ipk { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-bottom: 1rem; font-size: var(--ipk-fs-sm); color: var(--ipk-text-muted); }
+.crumb-ipk a { color: var(--ipk-link); text-decoration: none; }
+.crumb-ipk a:hover { text-decoration: underline; }
+
+/* ===== DETAIL PRODUK ===== */
+.detail-produk {
+    display: grid;
+    grid-template-columns: minmax(0, 420px) 1fr;
+    gap: 2rem;
+    padding: 1.5rem;
+    background: var(--ipk-surface);
+    border-radius: var(--ipk-radius-md);
+    box-shadow: var(--ipk-shadow-soft);
+}
+.detail-produk__media { aspect-ratio: 1 / 1; background: var(--ipk-placeholder); border-radius: var(--ipk-radius-md); overflow: hidden; }
+.detail-produk__media img { width: 100%; height: 100%; object-fit: cover; }
+.detail-produk__name { margin: 0; font-size: var(--ipk-fs-title); font-weight: 700; color: var(--ipk-heading); }
+.detail-produk__kantin { font-size: var(--ipk-fs-sm); }
+.detail-produk__meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .75rem 0; }
+.detail-produk__rating { font-size: var(--ipk-fs-sm); font-weight: 700; }
+.detail-produk__rating i { color: var(--ipk-star); }
+.detail-produk__price { margin: .5rem 0; font-size: 1.75rem; font-weight: 700; color: var(--ipk-price); }
+.detail-produk__desc { line-height: 1.6; color: var(--ipk-text-muted); }
+.detail-produk__buy { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1.5rem; }
+.detail-produk__buy form { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin: 0; }
+@media (max-width: 767.98px) {
+    .detail-produk { grid-template-columns: 1fr; padding: 1rem; gap: 1rem; }
+}
+
+/* ===== KARTU MENU BISA DIKLIK (menuju detail produk) ===== */
+.product-ipk { position: relative; }
+.product-ipk__link { color: inherit; text-decoration: none; }
+.product-ipk__link:hover { color: var(--ipk-primary); }
+.product-ipk__link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.product-ipk__add { position: relative; z-index: 2; }
+
+/* JUDUL BAGIAN (Menu Populer!) */
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin: 1.5rem 0 .75rem; }
+.section-head__title { margin: 0; font-size: var(--ipk-fs-title); font-weight: 700; color: #1a0a05; }
+
+/* TOMBOL JUMLAH DAN HAPUS SEBARIS */
+.cart-item__ctrl { display: flex; align-items: center; gap: .4rem; }

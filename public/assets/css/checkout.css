@@ -1,0 +1,104 @@
+/* ===== BAR INFO (3 ikon di atas checkout) ===== */
+.info-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    padding: .9rem 1.25rem;
+    margin-bottom: 1.5rem;
+    background: var(--ipk-surface);
+    border-radius: var(--ipk-radius-md);
+    box-shadow: var(--ipk-shadow-soft);
+}
+.info-bar__item { display: flex; align-items: center; gap: .6rem; font-size: var(--ipk-fs-sm); font-weight: 500; }
+.info-bar__item i { font-size: 1.4rem; color: var(--ipk-primary); }
+
+/* ===== TABEL PESANAN ===== */
+.order-table { width: 100%; border-collapse: separate; border-spacing: 0 .6rem; }
+.order-table th { padding: 0 .75rem; font-size: .75rem; font-weight: 600; color: var(--ipk-text-muted); text-align: left; }
+.order-table td { padding: .75rem; background: var(--ipk-surface); vertical-align: middle; }
+.order-table td:first-child { border-radius: var(--ipk-radius-sm) 0 0 var(--ipk-radius-sm); }
+.order-table td:last-child { border-radius: 0 var(--ipk-radius-sm) var(--ipk-radius-sm) 0; }
+.order-table__product { display: flex; align-items: center; gap: .75rem; font-weight: 600; }
+.order-table__price { font-weight: 600; color: var(--ipk-price); white-space: nowrap; }
+@media (max-width: 575.98px) {
+    .order-table thead { display: none; }
+}
+
+/* ===== RINGKASAN PEMBAYARAN ===== */
+.summary-row { display: flex; justify-content: space-between; margin-bottom: .5rem; font-size: var(--ipk-fs-sm); }
+.summary-row--total { padding-top: .75rem; margin-top: .75rem; border-top: 1px solid var(--ipk-border); font-size: var(--ipk-fs-base); font-weight: 700; }
+.summary-note { margin: .75rem 0 0; font-size: .65rem; font-style: italic; color: var(--ipk-text-muted); }
+
+/* ===== PILIHAN METODE PEMBAYARAN ===== */
+.pay-opt { display: block; margin-bottom: .6rem; cursor: pointer; }
+.pay-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.pay-opt__box {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .8rem 1rem;
+    background: var(--ipk-surface);
+    border: 2px solid #e6e6e6;
+    border-radius: var(--ipk-radius-md);
+    font-weight: 600;
+    transition: border-color .15s, background .15s;
+}
+.pay-opt__box i { font-size: 1.5rem; color: var(--ipk-primary); }
+.pay-opt__box small { display: block; font-weight: 400; color: var(--ipk-text-muted); }
+.pay-opt:hover .pay-opt__box { border-color: var(--ipk-orange); }
+.pay-opt input:checked + .pay-opt__box { border-color: var(--ipk-primary); background: #fff4ec; }
+.pay-opt input:focus-visible + .pay-opt__box { outline: 3px solid rgba(247, 148, 29, .45); outline-offset: 2px; }
+
+/* ===== KARTU PEMBAYARAN (QRIS & Tunai) ===== */
+.pay-card {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    background: var(--ipk-surface);
+    border-radius: var(--ipk-radius-lg, 24px);
+    box-shadow: var(--ipk-shadow);
+}
+.pay-card__title { margin: 0 0 .25rem; font-size: var(--ipk-fs-xl, 1.5rem); font-weight: 700; color: var(--ipk-heading); }
+.pay-card__sub { margin: 0 0 1.25rem; font-size: var(--ipk-fs-sm); color: var(--ipk-text-muted); }
+.qr-box {
+    display: grid;
+    place-items: center;
+    width: 240px;
+    height: 240px;
+    margin: 0 auto 1rem;
+    background: var(--ipk-placeholder);
+    border-radius: var(--ipk-radius-md);
+    overflow: hidden;
+}
+.qr-box img { width: 100%; height: 100%; object-fit: contain; }
+.qr-box--barcode { width: 100%; max-width: 360px; height: 110px; }
+.pay-code { margin-bottom: 1rem; font-size: 1.25rem; font-weight: 700; letter-spacing: .12em; color: var(--ipk-primary); }
+
+.pay-timer { margin-bottom: 1.25rem; font-size: var(--ipk-fs-sm); color: var(--ipk-text-muted); }
+.pay-timer strong { display: block; font-size: 1.75rem; font-variant-numeric: tabular-nums; color: var(--ipk-danger); }
+.pay-timer.is-expired strong { font-size: 1.1rem; }
+
+/* ===== DETAIL PESANAN ===== */
+.detail-ipk { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px dashed var(--ipk-border); text-align: left; }
+.detail-ipk__title { margin: 0 0 .75rem; font-size: var(--ipk-fs-base); font-weight: 700; }
+.detail-ipk__row { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .4rem; font-size: var(--ipk-fs-sm); }
+.detail-ipk__row span:first-child { color: var(--ipk-text-muted); }
+.detail-ipk__row--total { padding-top: .6rem; margin-top: .6rem; border-top: 1px solid var(--ipk-border); font-weight: 700; }
+.detail-ipk__row--total span:first-child { color: var(--ipk-text); }
+
+/* NOMINAL, STATUS, DAN CARA BAYAR (QRIS) */
+.pay-amount { margin-bottom: 1rem; }
+.pay-amount small { display: block; font-size: var(--ipk-fs-sm); color: var(--ipk-text-muted); }
+.pay-amount strong { font-size: 2rem; color: var(--ipk-primary); }
+.pay-status { margin-bottom: .75rem; }
+.pay-steps {
+    margin-top: 1.25rem;
+    padding: 1rem 1.1rem;
+    text-align: left;
+    background: var(--ipk-panel);
+    border-radius: var(--ipk-radius-sm);
+}
+.pay-steps h2 { margin: 0 0 .5rem; font-size: var(--ipk-fs-base); font-weight: 700; }
+.pay-steps ol { margin: 0; padding-left: 1.2rem; font-size: var(--ipk-fs-sm); }
+.pay-steps li { margin-bottom: .3rem; }
