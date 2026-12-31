@@ -59,11 +59,35 @@ document.addEventListener('click', async (e) => {
         if (!res.ok) {
             angka.textContent = lama;
             if (panel) hitungKeranjang(panel);
+            kotak.dispatchEvent(new CustomEvent('qty:change', { bubbles: true, detail: { value: lama } }));
             window.ipkToast?.('Gagal memperbarui', data.message || 'Stok tidak mencukupi.', 'danger', 2500);
+            return;
+        }
+
+        if (data.summary) {
+            const subEl = document.querySelector('[data-subtotal]');
+            const discRow = document.querySelector('[data-discount-row]');
+            const discEl = document.querySelector('[data-discount]');
+            const totalEl = document.querySelector('[data-total]');
+
+            if (subEl) subEl.textContent = rupiah(data.summary.subtotal);
+            if (discEl) {
+                discEl.textContent = '-' + rupiah(data.summary.discount_amount);
+                discEl.dataset.discountValue = data.summary.discount_amount;
+            }
+            if (discRow) {
+                discRow.classList.toggle('d-none', Number(data.summary.discount_amount) <= 0);
+            }
+            if (totalEl) {
+                const fee = Number(totalEl.dataset.fee || 0);
+                totalEl.dataset.discountAmount = data.summary.discount_amount;
+                totalEl.textContent = rupiah(Number(data.summary.total_amount) + fee);
+            }
         }
     } catch {
         angka.textContent = lama;
         if (panel) hitungKeranjang(panel);
+        kotak.dispatchEvent(new CustomEvent('qty:change', { bubbles: true, detail: { value: lama } }));
         window.ipkToast?.('Koneksi bermasalah', 'Gagal menghubungi server.', 'danger', 2500);
     }
 });

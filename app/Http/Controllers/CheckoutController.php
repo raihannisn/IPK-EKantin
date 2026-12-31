@@ -50,7 +50,8 @@ class CheckoutController extends Controller
             ], 201);
         }
 
-        return back()
+        return redirect()
+            ->route('orders.show', $order)
             ->with('success', "Pesanan {$order->order_number} berhasil dibuat.")
             ->with('order_number', $order->order_number);
     }

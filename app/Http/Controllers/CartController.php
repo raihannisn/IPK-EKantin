@@ -7,6 +7,8 @@ use App\Http\Requests\UpdateCartItemRequest;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Product;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
 use App\Models\Promotion;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -17,16 +19,51 @@ class CartController extends Controller
     /**
      * Lihat isi keranjang milik pembeli yang sedang login.
      */
-    public function index(Request $request): JsonResponse
+    public function index(Request $request): JsonResponse|View
     {
         $cart = $this->getOrCreateActiveCart($request->user()->id);
-        $cart->load(['items.product', 'promotion']);
+        $cart->load(['items.product.category', 'promotion']);
 
         $summary = $this->calculateCartSummary($cart);
 
-        return response()->json([
-            'cart' => $cart,
-            'summary' => $summary,
+        if ($request->expectsJson()) {
+            return response()->json([
+                'cart' => $cart,
+                'summary' => $summary,
+            ]);
+        }
+
+        $keranjang = $cart->items->map(function (CartItem $item): array {
+            $product = $item->product;
+            $image = $product?->image;
+            if ($image && ! Str::startsWith($image, ['http://', 'https://', 'assets/', 'storage/'])) {
+                $image = 'storage/' . ltrim($image, '/');
+            }
+
+            return [
+                'id'         => $item->id,
+                'product_id' => $item->product_id,
+                'nama'       => $product?->name ?? 'Produk',
+                'kantin'     => $product?->category?->name ?? 'Menu Kantin',
+                'harga'      => (float) $item->unit_price,
+                'qty'        => (int) $item->quantity,
+                'gambar'     => $image,
+            ];
+        })->values()->all();
+
+        $info = [
+            ['bi-shop', 'Kantin Info Perut Kenyang'],
+            ['bi-clock', 'Estimasi 10-15 menit'],
+            ['bi-bag-check', 'Ambil sendiri di kantin'],
+        ];
+
+        return view('buyer.checkout', [
+            'cart'         => $cart,
+            'summary'      => $summary,
+            'keranjang'    => $keranjang,
+            'info'         => $info,
+            'biayaLayanan' => 0,
+            'promotion'    => $cart->promotion,
         ]);
     }
 
@@ -117,8 +154,11 @@ class CartController extends Controller
             'notes' => array_key_exists('notes', $validated) ? $validated['notes'] : $cartItem->notes,
         ]);
 
+        $cart->load(['items', 'promotion']);
+
         return $this->successResponse($request, 'Jumlah item keranjang berhasil diperbarui.', [
             'item' => $cartItem->fresh('product'),
+            'summary' => $this->calculateCartSummary($cart),
         ]);
     }
 
