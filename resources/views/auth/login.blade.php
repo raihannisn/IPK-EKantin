@@ -7,7 +7,7 @@
     <h1 class="auth-ipk__title">Info Perut Kenyang!</h1>
     <p class="auth-ipk__subtitle">Masuk untuk memesan makanan kampus</p>
 
-    <form method="POST" action="{{ url('/login') }}" data-loading>
+    <form method="POST" action="{{ route('login') }}" data-loading>
         @csrf
 
         <x-input name="login" icon="bi-person" placeholder="Email atau username"
@@ -30,12 +30,12 @@
     <div class="auth-ipk__divider">atau</div>
 
     <div class="auth-ipk__social">
-        <a href="{{ url('/auth/google') }}" class="btn-google" aria-label="Masuk dengan Google">
+        <a href="{{ route('auth.google') }}" class="btn-google" aria-label="Masuk dengan Google">
             <img src="{{ asset('assets/icons/google.svg') }}" alt="">
         </a>
     </div>
 
     <p class="auth-ipk__switch">
-        Belum punya akun? <a href="{{ url('/register') }}" class="auth-ipk__link">Daftar sekarang</a>
+        Belum punya akun? <a href="{{ route('register') }}" class="auth-ipk__link">Daftar sekarang</a>
     </p>
 @endsection

@@ -32,6 +32,13 @@ class LoginRequest extends FormRequest
      */
     public function rules(): array
     {
+        if ($this->has('login')) {
+            return [
+                'login' => ['required', 'string'],
+                'password' => ['required', 'string'],
+            ];
+        }
+
         return [
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
@@ -47,11 +54,16 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        $field = $this->errorField();
+        $identifier = trim((string) $this->input($field));
+        $credentialKey = $this->credentialKey($identifier);
+        $credentialValue = $credentialKey === 'email' ? Str::lower($identifier) : $identifier;
+
+        if (! Auth::attempt([$credentialKey => $credentialValue, 'password' => $this->string('password')->toString()], $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'email' => trans('auth.failed'),
+                $field => trans('auth.failed'),
             ]);
         }
 
@@ -62,7 +74,7 @@ class LoginRequest extends FormRequest
             Auth::logout();
 
             throw ValidationException::withMessages([
-                'email' => 'Akun Anda sedang dinonaktifkan. Hubungi Admin.',
+                $field => 'Akun Anda sedang dinonaktifkan. Hubungi Admin.',
             ]);
         }
     }
@@ -83,7 +95,7 @@ class LoginRequest extends FormRequest
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
-            'email' => trans('auth.throttle', [
+            $this->errorField() => trans('auth.throttle', [
                 'seconds' => $seconds,
                 'minutes' => ceil($seconds / 60),
             ]),
@@ -99,14 +111,27 @@ class LoginRequest extends FormRequest
             return $this->throttleKey;
         }
 
-        $email = $this->input('email');
+        $field = $this->errorField();
+        $identifier = trim((string) $this->input($field));
+        $credentialKey = $this->credentialKey($identifier);
+        $normalized = $credentialKey === 'email' ? Str::lower($identifier) : $identifier;
 
-        $user = is_string($email) && $email !== ''
-            ? Auth::getProvider()->retrieveByCredentials(['email' => $email])
+        $user = $normalized !== ''
+            ? Auth::getProvider()->retrieveByCredentials([$credentialKey => $normalized])
             : null;
 
         return $this->throttleKey = $user
             ? 'user:'.$user->getAuthIdentifier().'|'.$this->ip()
-            : Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+            : Str::transliterate(Str::lower($identifier).'|'.$this->ip());
+    }
+
+    protected function errorField(): string
+    {
+        return $this->has('login') ? 'login' : 'email';
+    }
+
+    protected function credentialKey(string $identifier): string
+    {
+        return filter_var($identifier, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
     }
 }

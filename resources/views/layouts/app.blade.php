@@ -40,11 +40,12 @@
     <script src="{{ asset('assets/js/app.js') }}?v={{ filemtime(public_path('assets/js/app.js')) }}"></script>
     <script src="{{ asset('assets/js/upload.js') }}?v={{ filemtime(public_path('assets/js/upload.js')) }}"></script>
 
-    @if (session('success') || session('error'))
+    @if (session('success') || session('error') || session('status'))
         <script>
             document.addEventListener('DOMContentLoaded', () => {
                 @if (session('success')) ipkToast(@json(session('success')), '', 'success'); @endif
-                @if (session('error'))   ipkToast(@json(session('error')), '', 'danger');  @endif
+                @if (session('status'))  ipkToast(@json(session('status')), '', 'success');  @endif
+                @if (session('error'))   ipkToast(@json(session('error')), '', 'danger');    @endif
             });
         </script>
     @endif
