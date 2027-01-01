@@ -59,4 +59,5 @@ Route::middleware(['auth', 'role:admin'])
         Route::delete('/promosi/{promotion}', [AdminWorkspaceController::class, 'destroyPromotion'])->name('promotions.destroy');
 
         Route::get('/riwayat', [AdminWorkspaceController::class, 'history'])->name('history');
+        Route::get('/riwayat/export', [MasterDataCsvController::class, 'exportOrderReport'])->name('history.export');
     });

@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\AdminOrderReportRequest;
 use App\Models\Category;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\Promotion;
 use App\Models\User;
@@ -109,6 +111,35 @@ class MasterDataCsvController extends Controller
             $u->phone,
             $u->is_active ? 1 : 0,
         ])->all());
+    }
+
+    public function exportOrderReport(AdminOrderReportRequest $request): StreamedResponse
+    {
+        $orders = Order::query()
+            ->filterForAdminReport($request->validated())
+            ->with([
+                'user:id,name',
+                'payments' => fn ($payments) => $payments
+                    ->select(['id', 'order_id', 'payment_method', 'payment_status'])
+                    ->orderByDesc('id'),
+            ])
+            ->orderBy('id')
+            ->lazy(500)
+            ->map(fn (Order $order): array => [
+                $order->order_number,
+                $order->user?->name,
+                $order->total_amount,
+                $order->payments->first()?->payment_method,
+                $order->payments->first()?->payment_status,
+                $order->order_status,
+                $order->created_at?->format('Y-m-d H:i:s'),
+            ]);
+
+        return $this->downloadCsv(
+            'laporan-transaksi-' . now()->format('Ymd_His') . '.csv',
+            ['order_number', 'buyer_name', 'total_amount', 'payment_method', 'payment_status', 'order_status', 'created_at'],
+            $orders
+        );
     }
 
     public function importCategories(Request $request): RedirectResponse
@@ -281,7 +312,7 @@ class MasterDataCsvController extends Controller
         return $redirect;
     }
 
-    private function downloadCsv(string $filename, array $headers, array $rows): StreamedResponse
+    private function downloadCsv(string $filename, array $headers, iterable $rows): StreamedResponse
     {
         return response()->streamDownload(function () use ($headers, $rows) {
             $handle = fopen('php://output', 'w');

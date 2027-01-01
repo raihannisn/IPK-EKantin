@@ -421,8 +421,9 @@
 
 <body>
     @php
-        $activitySummary = $activitySummary ?? [];
-        $activities = $activities ?? collect();
+        $reportSummary = $reportSummary ?? [];
+        $orders = $orders ?? collect();
+        $filters = $filters ?? [];
         $roleName = auth()->user()?->role?->name ?? 'Admin';
     @endphp
     <header class="top">
@@ -460,44 +461,105 @@
         </div>
     </aside>
     <main class="container-xl py-4">
-        <h1>Riwayat Aktivitas</h1>
-        <p class="muted">Log perubahan status pesanan (tidak dapat diubah atau dihapus).</p>
+        <h1>Laporan Transaksi</h1>
+        <p class="muted">Riwayat pesanan dan pembayaran sesuai filter yang dipilih.</p>
         <div class="row g-3 mb-3">
             <div class="col-6 col-lg-3">
-                <div class="box h-100">Aktivitas hari ini<strong>{{ data_get($activitySummary, 'today_count', 0) }}</strong></div>
+                <div class="box h-100">Total pesanan<strong>{{ data_get($reportSummary, 'orders_count', 0) }}</strong></div>
             </div>
             <div class="col-6 col-lg-3">
-                <div class="box h-100">Selesai hari ini<strong>{{ data_get($activitySummary, 'login_count', 0) }}</strong></div>
+                <div class="box h-100">Pembayaran lunas<strong>{{ data_get($reportSummary, 'paid_count', 0) }}</strong></div>
             </div>
             <div class="col-6 col-lg-3">
-                <div class="box h-100">Total log status<strong>{{ data_get($activitySummary, 'change_count', 0) }}</strong></div>
+                <div class="box h-100">Menunggu pembayaran<strong>{{ data_get($reportSummary, 'pending_count', 0) }}</strong></div>
             </div>
             <div class="col-6 col-lg-3">
-                <div class="box h-100">Menunggu bayar<strong>{{ data_get($activitySummary, 'needs_review_count', 0) }}</strong></div>
+                <div class="box h-100">Total pembayaran lunas<strong>{{ data_get($reportSummary, 'revenue_formatted', 'Rp0') }}</strong></div>
             </div>
         </div>
-        <form method="GET" action="{{ route('admin.history') }}" class="mb-3">
-            <label class="visually-hidden" for="activitySearch">Cari aktivitas, nomor pesanan, atau nama</label>
-            <input id="activitySearch" name="q" value="{{ request('q') }}" class="form-control rounded-pill"
-                placeholder="Cari nomor pesanan, nama petugas, atau catatan lalu tekan Enter">
+        <form method="GET" action="{{ route('admin.history') }}" class="box mb-3">
+            <div class="row g-3 align-items-end">
+                <div class="col-12 col-md-6 col-xl-3">
+                    <label class="form-label" for="orderSearch">Nomor order</label>
+                    <input id="orderSearch" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control"
+                        placeholder="Cari nomor order">
+                </div>
+                <div class="col-6 col-md-3 col-xl-2">
+                    <label class="form-label" for="dateFrom">Dari tanggal</label>
+                    <input id="dateFrom" type="date" name="date_from" value="{{ $filters['date_from'] ?? '' }}" class="form-control">
+                </div>
+                <div class="col-6 col-md-3 col-xl-2">
+                    <label class="form-label" for="dateTo">Sampai tanggal</label>
+                    <input id="dateTo" type="date" name="date_to" value="{{ $filters['date_to'] ?? '' }}" class="form-control">
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <label class="form-label" for="orderStatus">Status pesanan</label>
+                    <select id="orderStatus" name="order_status" class="form-select">
+                        <option value="">Semua status</option>
+                        @foreach (['waiting_payment' => 'Menunggu pembayaran', 'confirmed' => 'Dikonfirmasi', 'processing' => 'Diproses', 'ready' => 'Siap diambil', 'completed' => 'Selesai', 'cancelled' => 'Dibatalkan'] as $value => $label)
+                            <option value="{{ $value }}" @selected(($filters['order_status'] ?? '') === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <label class="form-label" for="paymentStatus">Status pembayaran</label>
+                    <select id="paymentStatus" name="payment_status" class="form-select">
+                        <option value="">Semua status</option>
+                        @foreach (['pending' => 'Menunggu', 'paid' => 'Lunas', 'failed' => 'Gagal', 'expired' => 'Kedaluwarsa', 'refunded' => 'Dikembalikan'] as $value => $label)
+                            <option value="{{ $value }}" @selected(($filters['payment_status'] ?? '') === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <label class="form-label" for="paymentMethod">Metode pembayaran</label>
+                    <select id="paymentMethod" name="payment_method" class="form-select">
+                        <option value="">Semua metode</option>
+                        <option value="qris" @selected(($filters['payment_method'] ?? '') === 'qris')>QRIS</option>
+                        <option value="cash" @selected(($filters['payment_method'] ?? '') === 'cash')>Tunai</option>
+                    </select>
+                </div>
+                <div class="col-12 d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn-main">Terapkan filter</button>
+                    <a href="{{ route('admin.history') }}" class="btn btn-outline-secondary rounded-pill">Reset</a>
+                    <a href="{{ route('admin.history.export', request()->query()) }}" class="btn btn-outline-success rounded-pill">Export CSV</a>
+                </div>
+            </div>
         </form>
-        <ul class="history mb-3">
-            @forelse ($activities as $activity)
-                <li>
-                    <div>
-                        <b>{{ data_get($activity, 'created_at_formatted') }} · {{ data_get($activity, 'actor.name') }}</b>
-                        <small>{{ data_get($activity, 'description') }}</small>
-                    </div>
-                    <div class="ms-auto">
-                        <span class="pill {{ data_get($activity, 'pill_class', 'done') }}">{{ data_get($activity, 'category_label') }}</span>
-                    </div>
-                </li>
-            @empty
-                <li><div class="muted text-center p-3 w-100">Belum ada data riwayat aktivitas.</div></li>
-            @endforelse
-        </ul>
-        @if (method_exists($activities, 'links'))
-            {{ $activities->withQueryString()->links() }}
+        <div class="table-responsive box p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="p-3">Nomor order</th>
+                        <th>Pembeli</th>
+                        <th>Total</th>
+                        <th>Metode</th>
+                        <th>Status pembayaran</th>
+                        <th>Status pesanan</th>
+                        <th>Tanggal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($orders as $order)
+                        @php($payment = $order->payments->first())
+                        <tr>
+                            <td class="p-3 fw-semibold">{{ $order->order_number }}</td>
+                            <td>{{ $order->user?->name ?? '—' }}</td>
+                            <td>Rp{{ number_format((float) $order->total_amount, 0, ',', '.') }}</td>
+                            <td>{{ $payment?->payment_method === 'qris' ? 'QRIS' : ($payment?->payment_method === 'cash' ? 'Tunai' : '—') }}</td>
+                            <td>{{ $payment?->payment_status ? ucfirst($payment->payment_status) : '—' }}</td>
+                            <td>{{ ucfirst(str_replace('_', ' ', $order->order_status)) }}</td>
+                            <td>{{ $order->created_at?->timezone('Asia/Jakarta')->format('d M Y, H.i') ?? '—' }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="text-center text-muted p-4">Tidak ada transaksi yang cocok dengan filter.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        @if (method_exists($orders, 'links'))
+            <div class="mt-3">{{ $orders->withQueryString()->links() }}</div>
         @endif
     </main>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

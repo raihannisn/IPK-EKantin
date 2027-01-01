@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\AdminOrderReportRequest;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\OrderStatusHistory;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\Promotion;
@@ -414,54 +414,39 @@ class AdminWorkspaceController extends Controller
             ->with('success', "Promosi \"{$name}\" berhasil dihapus.");
     }
 
-    public function history(Request $request): View
+    public function history(AdminOrderReportRequest $request): View
     {
-        $search = trim((string) $request->input('q', ''));
-        $orderId = $request->integer('order') ?: null;
+        $filters = $request->validated();
+        $baseQuery = Order::query()->filterForAdminReport($filters);
+        $paidOrdersQuery = (clone $baseQuery)->whereHas(
+            'payments',
+            fn ($payments) => $payments->where('payment_status', 'paid')
+        );
+        $pendingOrdersQuery = (clone $baseQuery)->whereHas(
+            'payments',
+            fn ($payments) => $payments->where('payment_status', 'pending')
+        );
+        $totalRevenue = (clone $paidOrdersQuery)->sum('total_amount');
 
-        $query = OrderStatusHistory::query()
+        $orders = (clone $baseQuery)
             ->with([
-                'order:id,order_number,total_amount,order_status',
                 'user:id,name',
+                'payments' => fn ($payments) => $payments
+                    ->select(['id', 'order_id', 'payment_method', 'payment_status'])
+                    ->orderByDesc('id'),
             ])
-            ->latest('id');
-
-        if ($orderId) {
-            $query->where('order_id', $orderId);
-        }
-
-        if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('notes', 'like', "%{$search}%")
-                    ->orWhere('status', 'like', "%{$search}%")
-                    ->orWhereHas('order', fn ($o) => $o->where('order_number', 'like', "%{$search}%"))
-                    ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%"));
-            });
-        }
-
-        $activities = $query->paginate(20)->withQueryString();
-        $activities->through(fn (OrderStatusHistory $item): array => [
-            'created_at_formatted' => $item->created_at?->timezone('Asia/Jakarta')->format('d M Y, H.i') ?? '-',
-            'actor' => ['name' => $item->user?->name ?? 'Sistem'],
-            'description' => trim(
-                ($item->order?->order_number ?? 'Pesanan')
-                . ' → ' . self::orderStatusLabel($item->status)
-                . ($item->notes ? " ({$item->notes})" : '')
-            ),
-            'category_label' => self::orderStatusLabel($item->status),
-            'pill_class' => self::orderPillClass($item->status),
-        ]);
-
-        $startOfDay = now()->startOfDay();
-        $endOfDay = now()->endOfDay();
+            ->latest('id')
+            ->paginate(20)
+            ->withQueryString();
 
         return view('admin.riwayat', [
-            'activities' => $activities,
-            'activitySummary' => [
-                'today_count' => OrderStatusHistory::query()->whereBetween('created_at', [$startOfDay, $endOfDay])->count(),
-                'login_count' => Order::query()->where('order_status', 'completed')->whereBetween('completed_at', [$startOfDay, $endOfDay])->count(),
-                'change_count' => OrderStatusHistory::query()->count(),
-                'needs_review_count' => Order::query()->where('order_status', 'waiting_payment')->count(),
+            'orders' => $orders,
+            'filters' => $filters,
+            'reportSummary' => [
+                'orders_count' => (clone $baseQuery)->count(),
+                'paid_count' => $paidOrdersQuery->count(),
+                'pending_count' => $pendingOrdersQuery->count(),
+                'revenue_formatted' => 'Rp'.number_format((float) $totalRevenue, 0, ',', '.'),
             ],
         ]);
     }
