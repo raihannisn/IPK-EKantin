@@ -423,76 +423,100 @@
     @php
         $products = $products ?? collect();
         $categories = $categories ?? collect();
-        $canteens = $canteens ?? collect();
+        $roleName = auth()->user()?->role?->name ?? 'Admin';
     @endphp
     <header class="top">
-        <a class="logo" href="{{ url('/admin/dashboard') }}"><img src="{{ asset('assets/logos/logo-ipk.png') }}"
+        <a class="logo" href="{{ route('admin.dashboard') }}"><img src="{{ asset('assets/logos/logo-ipk.png') }}"
                 alt="IPK" onerror="this.replaceWith('IPK')"><small>Info Perut<br>Kenyang Kamu!</small></a>
-        <nav class="d-none d-lg-flex"><a class="" href="{{ url('/admin/dashboard') }}">Dashboard</a><a
-                class="" href="{{ url('/admin/analisis') }}">Analisis</a><a class="on"
-                href="{{ url('/admin/produk') }}">Produk</a><a class=""
-                href="{{ url('/admin/pengguna') }}">Pengguna</a><a class=""
-                href="{{ url('/admin/promosi') }}">Promosi</a><a class=""
-                href="{{ url('/admin/riwayat') }}">Riwayat</a></nav>
+        <nav class="d-none d-lg-flex">
+            <a href="{{ route('admin.dashboard') }}">Dashboard</a>
+            <a href="{{ route('admin.analytics') }}">Analisis</a>
+            <a class="on" href="{{ route('admin.products.index') }}">Produk</a>
+            <a href="{{ route('admin.users.index') }}">Pengguna</a>
+            <a href="{{ route('admin.promotions.index') }}">Promosi</a>
+            <a href="{{ route('admin.history') }}">Riwayat</a>
+        </nav>
         <button class="user" data-bs-toggle="offcanvas" data-bs-target="#side" aria-label="Buka menu"><b>☰</b><span
-                class="d-none d-sm-block">{{ auth()->user()?->name ?? 'Nama akun belum tersedia' }}<small>{{ auth()->user()?->role ?? 'Peran belum tersedia' }}</small></span><i></i></button>
+                class="d-none d-sm-block">{{ auth()->user()?->name ?? 'Admin' }}<small>{{ $roleName }}</small></span><i></i></button>
     </header>
     <aside class="offcanvas offcanvas-end" id="side" tabindex="-1">
         <div class="offcanvas-body d-flex flex-column text-center">
             <button class="btn-close ms-auto" data-bs-dismiss="offcanvas" aria-label="Tutup"></button>
             <div class="avatar"></div>
-            <b>{{ auth()->user()?->name ?? 'Nama akun belum tersedia' }}</b><small>{{ auth()->user()?->role ?? 'Peran belum tersedia' }}</small>
-            <nav class="side"><a class="" href="{{ url('/admin/dashboard') }}">Dashboard<span>›</span></a><a
-                    class="" href="{{ url('/admin/analisis') }}">Analisis<span>›</span></a><a class="on"
-                    href="{{ url('/admin/produk') }}">Produk<span>›</span></a><a class=""
-                    href="{{ url('/admin/pengguna') }}">Pengguna<span>›</span></a><a class=""
-                    href="{{ url('/admin/promosi') }}">Promosi<span>›</span></a><a class=""
-                    href="{{ url('/admin/riwayat') }}">Riwayat<span>›</span></a></nav>
-            <button class="btn btn-light text-danger rounded-pill mt-auto">Keluar</button><small class="mt-2">IPK ·
-                Info Perut Kenyang · v1.0</small>
+            <b>{{ auth()->user()?->name ?? 'Admin' }}</b><small>{{ $roleName }}</small>
+            <nav class="side">
+                <a href="{{ route('admin.dashboard') }}">Dashboard<span>›</span></a>
+                <a href="{{ route('admin.analytics') }}">Analisis<span>›</span></a>
+                <a class="on" href="{{ route('admin.products.index') }}">Produk<span>›</span></a>
+                <a href="{{ route('admin.users.index') }}">Pengguna<span>›</span></a>
+                <a href="{{ route('admin.promotions.index') }}">Promosi<span>›</span></a>
+                <a href="{{ route('admin.history') }}">Riwayat<span>›</span></a>
+            </nav>
+            <form method="POST" action="{{ route('logout') }}" class="mt-auto">
+                @csrf
+                <button type="submit" class="btn btn-light text-danger rounded-pill w-100">Keluar</button>
+            </form>
+            <small class="mt-2">IPK · Info Perut Kenyang · v1.0</small>
         </div>
     </aside>
     <main class="container-xl py-4">
+        @if (session('success'))
+            <div class="alert alert-success rounded-4 py-2 px-3">{{ session('success') }}</div>
+        @endif
+        @if ($errors->any())
+            <div class="alert alert-danger rounded-4 py-2 px-3">{{ $errors->first() }}</div>
+        @endif
+
         <div class="row g-3">
             <div class="col-lg-8">
-                <h1>Daftar Produk</h1>
-                <form method="GET" action="{{ url('/admin/produk') }}" class="row g-2 mb-3">
-                    <div class="col-md-8">
-                        <label class="visually-hidden" for="productSearch">Cari nama atau kode produk</label>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <h1 class="m-0">Daftar Produk</h1>
+                    <a href="{{ route('admin.master.csv.products.export') }}" class="btn btn-light rounded-pill btn-sm">Ekspor CSV</a>
+                </div>
+                <form method="GET" action="{{ route('admin.products.index') }}" class="row g-2 mb-3">
+                    <div class="col-md-7">
+                        <label class="visually-hidden" for="productSearch">Cari nama produk</label>
                         <input id="productSearch" name="q" value="{{ request('q') }}"
-                            class="form-control rounded-pill" placeholder="Cari produk atau kode">
+                            class="form-control rounded-pill" placeholder="Cari produk...">
                     </div>
                     <div class="col-md-3">
                         <label class="visually-hidden" for="productCategory">Filter kategori</label>
                         <select id="productCategory" name="category" class="form-select rounded-pill">
                             <option value="">Semua kategori</option>
                             @foreach ($categories as $category)
-                                <option value="{{ data_get($category, 'id') }}" @selected((string) request('category') === (string) data_get($category, 'id'))>
-                                    {{ data_get($category, 'name') }}</option>
+                                <option value="{{ $category->id }}" @selected((string) request('category') === (string) $category->id)>
+                                    {{ $category->name }}
+                                </option>
                             @endforeach
                         </select>
                     </div>
-                    <div class="col-md-1"><button class="btn-main w-100" type="submit">Cari</button></div>
+                    <div class="col-md-2 d-grid"><button class="btn-main" type="submit">Cari</button></div>
                 </form>
-                <ul class="history">
+                <ul class="history mb-3">
                     @forelse ($products as $product)
                         <li>
-                            <div><b>{{ data_get($product, 'name', 'Nama produk belum tersedia') }}</b>
-                                <small>{{ data_get($product, 'category.name', 'Kategori belum tersedia') }} ·
-                                    {{ data_get($product, 'code', 'Kode belum tersedia') }} ·
-                                    {{ data_get($product, 'canteen.name', 'Kantin belum ditentukan') }}</small>
+                            @if ($product['image_url'])
+                                <img src="{{ $product['image_url'] }}" alt="{{ $product['name'] }}" class="thumb">
+                            @endif
+                            <div>
+                                <b>{{ $product['name'] }}</b>
+                                <small>{{ $product['category']['name'] }} · Stok: {{ $product['stock'] }}</small>
                             </div>
                             <div class="ms-auto d-flex align-items-center gap-2 flex-wrap justify-content-end">
-                                <b>{{ data_get($product, 'price_formatted', 'Harga belum tersedia') }}</b>
-                                <span>{{ data_get($product, 'stock', 'Stok belum tersedia') }}</span>
-                                <span
-                                    class="pill done">{{ data_get($product, 'status_label', 'Status belum tersedia') }}</span>
+                                <b>{{ $product['price_formatted'] }}</b>
+                                <span class="pill {{ $product['pill_class'] }}">{{ $product['status_label'] }}</span>
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill"
+                                    onclick='editProduct(@json($product))'>Edit</button>
+                                <form method="POST" action="{{ route('admin.products.destroy', $product['id']) }}"
+                                    onsubmit="return confirm('Hapus / nonaktifkan produk ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">Hapus</button>
+                                </form>
                             </div>
                         </li>
                     @empty
-                        <li>
-                            <div class="muted text-center p-3">Belum ada produk untuk ditampilkan.</div>
-                        </li>
+                        <li><div class="muted text-center p-3 w-100">Belum ada produk untuk ditampilkan.</div></li>
                     @endforelse
                 </ul>
                 @if (method_exists($products, 'links'))
@@ -501,41 +525,75 @@
             </div>
             <div class="col-lg-4">
                 <div class="box mb-3">
-                    <h2>Tambah Produk</h2>
-                    <form method="POST" action="{{ url('/admin/produk') }}" enctype="multipart/form-data">
+                    <h2 id="productFormTitle">Tambah Produk</h2>
+                    <form id="productForm" method="POST" action="{{ route('admin.products.store') }}" enctype="multipart/form-data">
                         @csrf
-                        <label for="productName" class="d-block mb-2">Nama produk<input id="productName" name="name"
-                                class="form-control" type="text" required></label>
-                        <label for="productCanteen" class="d-block mb-2">Kantin<select id="productCanteen"
-                                name="canteen_id" class="form-select" required>
-                                <option value="">Pilih kantin</option>
-                                @foreach ($canteens as $canteen)
-                                    <option value="{{ data_get($canteen, 'id') }}">{{ data_get($canteen, 'name') }}
-                                    </option>
-                                @endforeach
-                            </select></label>
-                        <label for="productCategoryCreate" class="d-block mb-2">Kategori<select
-                                id="productCategoryCreate" name="category_id" class="form-select" required>
+                        <input type="hidden" name="_method" id="productMethod" value="POST">
+                        <label for="productName" class="d-block mb-2">Nama produk
+                            <input id="productName" name="name" value="{{ old('name') }}" class="form-control" type="text" required>
+                        </label>
+                        <label for="productCategoryCreate" class="d-block mb-2">Kategori
+                            <select id="productCategoryCreate" name="category_id" class="form-select" required>
                                 <option value="">Pilih kategori</option>
                                 @foreach ($categories as $category)
-                                    <option value="{{ data_get($category, 'id') }}">{{ data_get($category, 'name') }}
-                                    </option>
+                                    <option value="{{ $category->id }}" @selected(old('category_id') == $category->id)>{{ $category->name }}</option>
                                 @endforeach
-                            </select></label>
-                        <label for="productPrice" class="d-block mb-2">Harga (Rp)<input id="productPrice"
-                                name="price" class="form-control" type="number" min="0" required></label>
-                        <label for="productStock" class="d-block mb-2">Stok<input id="productStock" name="stock"
-                                class="form-control" type="number" min="0" required></label>
-                        <label for="productImage" class="d-block mb-2">Foto produk<input id="productImage"
-                                name="image" class="form-control" type="file"
-                                accept="image/png,image/jpeg"></label>
-                        <button class="act" type="submit">Simpan Produk</button>
+                            </select>
+                        </label>
+                        <label for="productDesc" class="d-block mb-2">Deskripsi
+                            <textarea id="productDesc" name="description" class="form-control" rows="2">{{ old('description') }}</textarea>
+                        </label>
+                        <div class="row g-2 mb-2">
+                            <label for="productPrice" class="col-6">Harga (Rp)
+                                <input id="productPrice" name="price" value="{{ old('price') }}" class="form-control" type="number" min="0" required>
+                            </label>
+                            <label for="productStock" class="col-6">Stok
+                                <input id="productStock" name="stock" value="{{ old('stock', 10) }}" class="form-control" type="number" min="0" required>
+                            </label>
+                        </div>
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" id="productAvailable" name="is_available" value="1" checked>
+                            <label class="form-check-label" for="productAvailable">Produk tersedia</label>
+                        </div>
+                        <label for="productImage" class="d-block mb-2">Foto produk (JPG/PNG, maks 2 MB)
+                            <input id="productImage" name="image" class="form-control" type="file" accept="image/png,image/jpeg,image/webp">
+                        </label>
+                        <button class="act" id="productSubmitBtn" type="submit">Simpan Produk</button>
+                        <button type="button" id="productCancelBtn" class="btn btn-light rounded-pill w-100 mt-2 d-none" onclick="resetProductForm()">Batal Edit</button>
                     </form>
                 </div>
             </div>
         </div>
     </main>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-</body>
+    <script>
+        const storeUrl = @json(route('admin.products.store'));
+        const updateUrlTpl = @json(route('admin.products.update', '__ID__'));
 
+        function editProduct(p) {
+            document.getElementById('productFormTitle').textContent = 'Edit Produk';
+            document.getElementById('productForm').action = updateUrlTpl.replace('__ID__', p.id);
+            document.getElementById('productMethod').value = 'PUT';
+            document.getElementById('productName').value = p.name;
+            document.getElementById('productCategoryCreate').value = p.category_id;
+            document.getElementById('productDesc').value = p.description || '';
+            document.getElementById('productPrice').value = Math.round(p.price);
+            document.getElementById('productStock').value = p.stock;
+            document.getElementById('productAvailable').checked = Boolean(p.is_available);
+            document.getElementById('productSubmitBtn').textContent = 'Perbarui Produk';
+            document.getElementById('productCancelBtn').classList.remove('d-none');
+            document.getElementById('productName').focus();
+        }
+
+        function resetProductForm() {
+            document.getElementById('productFormTitle').textContent = 'Tambah Produk';
+            document.getElementById('productForm').action = storeUrl;
+            document.getElementById('productMethod').value = 'POST';
+            document.getElementById('productForm').reset();
+            document.getElementById('productAvailable').checked = true;
+            document.getElementById('productSubmitBtn').textContent = 'Simpan Produk';
+            document.getElementById('productCancelBtn').classList.add('d-none');
+        }
+    </script>
+</body>
 </html>

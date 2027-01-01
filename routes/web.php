@@ -43,6 +43,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::get('/profil', [ProfileController::class, 'buyerEdit'])->name('profil.edit');
+    Route::put('/profil', [ProfileController::class, 'buyerUpdate'])->name('profil.update');
+    Route::post('/profil/foto', [ProfileController::class, 'buyerPhoto'])->name('profil.photo');
+    Route::put('/profil/password', [ProfileController::class, 'buyerPassword'])->name('profil.password');
 });
 
 require __DIR__.'/auth.php';

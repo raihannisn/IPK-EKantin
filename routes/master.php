@@ -6,6 +6,7 @@ use App\Http\Controllers\MasterDataCsvController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\PromotionController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\AdminWorkspaceController;
 use Illuminate\Support\Facades\Route;
 
 // Katalog read-only untuk Pembeli / FE
@@ -35,4 +36,27 @@ Route::middleware(['auth', 'role:admin'])
             Route::get('promotions/export', [MasterDataCsvController::class, 'exportPromotions'])->name('promotions.export');
             Route::get('users/export', [MasterDataCsvController::class, 'exportUsers'])->name('users.export');
         });
+    });
+
+    Route::middleware(['auth', 'role:admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('/analisis', [AdminWorkspaceController::class, 'analytics'])->name('analytics');
+
+        Route::get('/produk', [AdminWorkspaceController::class, 'products'])->name('products.index');
+        Route::post('/produk', [AdminWorkspaceController::class, 'storeProduct'])->name('products.store');
+        Route::put('/produk/{product}', [AdminWorkspaceController::class, 'updateProduct'])->name('products.update');
+        Route::delete('/produk/{product}', [AdminWorkspaceController::class, 'destroyProduct'])->name('products.destroy');
+
+        Route::get('/pengguna', [AdminWorkspaceController::class, 'users'])->name('users.index');
+        Route::post('/pengguna', [AdminWorkspaceController::class, 'storeUser'])->name('users.store');
+        Route::patch('/pengguna/{user}/toggle', [AdminWorkspaceController::class, 'toggleUser'])->name('users.toggle');
+
+        Route::get('/promosi', [AdminWorkspaceController::class, 'promotions'])->name('promotions.index');
+        Route::post('/promosi', [AdminWorkspaceController::class, 'storePromotion'])->name('promotions.store');
+        Route::put('/promosi/{promotion}', [AdminWorkspaceController::class, 'updatePromotion'])->name('promotions.update');
+        Route::delete('/promosi/{promotion}', [AdminWorkspaceController::class, 'destroyPromotion'])->name('promotions.destroy');
+
+        Route::get('/riwayat', [AdminWorkspaceController::class, 'history'])->name('history');
     });

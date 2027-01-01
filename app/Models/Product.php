@@ -14,6 +14,7 @@ class Product extends Model
         'slug',
         'description',
         'price',
+        'stock',
         'image',
         'is_available',
     ];

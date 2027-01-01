@@ -423,82 +423,84 @@
     @php
         $activitySummary = $activitySummary ?? [];
         $activities = $activities ?? collect();
+        $roleName = auth()->user()?->role?->name ?? 'Admin';
     @endphp
     <header class="top">
-        <a class="logo" href="{{ url('/admin/dashboard') }}"><img src="{{ asset('assets/logos/logo-ipk.png') }}"
+        <a class="logo" href="{{ route('admin.dashboard') }}"><img src="{{ asset('assets/logos/logo-ipk.png') }}"
                 alt="IPK" onerror="this.replaceWith('IPK')"><small>Info Perut<br>Kenyang Kamu!</small></a>
-        <nav class="d-none d-lg-flex"><a class="" href="{{ url('/admin/dashboard') }}">Dashboard</a><a
-                class="" href="{{ url('/admin/analisis') }}">Analisis</a><a class=""
-                href="{{ url('/admin/produk') }}">Produk</a><a class=""
-                href="{{ url('/admin/pengguna') }}">Pengguna</a><a class=""
-                href="{{ url('/admin/promosi') }}">Promosi</a><a class="on"
-                href="{{ url('/admin/riwayat') }}">Riwayat</a></nav>
+        <nav class="d-none d-lg-flex">
+            <a href="{{ route('admin.dashboard') }}">Dashboard</a>
+            <a href="{{ route('admin.analytics') }}">Analisis</a>
+            <a href="{{ route('admin.products.index') }}">Produk</a>
+            <a href="{{ route('admin.users.index') }}">Pengguna</a>
+            <a href="{{ route('admin.promotions.index') }}">Promosi</a>
+            <a class="on" href="{{ route('admin.history') }}">Riwayat</a>
+        </nav>
         <button class="user" data-bs-toggle="offcanvas" data-bs-target="#side" aria-label="Buka menu"><b>☰</b><span
-                class="d-none d-sm-block">{{ auth()->user()?->name ?? 'Nama akun belum tersedia' }}<small>{{ auth()->user()?->role ?? 'Peran belum tersedia' }}</small></span><i></i></button>
+                class="d-none d-sm-block">{{ auth()->user()?->name ?? 'Admin' }}<small>{{ $roleName }}</small></span><i></i></button>
     </header>
     <aside class="offcanvas offcanvas-end" id="side" tabindex="-1">
         <div class="offcanvas-body d-flex flex-column text-center">
             <button class="btn-close ms-auto" data-bs-dismiss="offcanvas" aria-label="Tutup"></button>
             <div class="avatar"></div>
-            <b>{{ auth()->user()?->name ?? 'Nama akun belum tersedia' }}</b><small>{{ auth()->user()?->role ?? 'Peran belum tersedia' }}</small>
-            <nav class="side"><a class="" href="{{ url('/admin/dashboard') }}">Dashboard<span>›</span></a><a
-                    class="" href="{{ url('/admin/analisis') }}">Analisis<span>›</span></a><a class=""
-                    href="{{ url('/admin/produk') }}">Produk<span>›</span></a><a class=""
-                    href="{{ url('/admin/pengguna') }}">Pengguna<span>›</span></a><a class=""
-                    href="{{ url('/admin/promosi') }}">Promosi<span>›</span></a><a class="on"
-                    href="{{ url('/admin/riwayat') }}">Riwayat<span>›</span></a></nav>
-            <button class="btn btn-light text-danger rounded-pill mt-auto">Keluar</button><small class="mt-2">IPK ·
-                Info Perut Kenyang · v1.0</small>
+            <b>{{ auth()->user()?->name ?? 'Admin' }}</b><small>{{ $roleName }}</small>
+            <nav class="side">
+                <a href="{{ route('admin.dashboard') }}">Dashboard<span>›</span></a>
+                <a href="{{ route('admin.analytics') }}">Analisis<span>›</span></a>
+                <a href="{{ route('admin.products.index') }}">Produk<span>›</span></a>
+                <a href="{{ route('admin.users.index') }}">Pengguna<span>›</span></a>
+                <a href="{{ route('admin.promotions.index') }}">Promosi<span>›</span></a>
+                <a class="on" href="{{ route('admin.history') }}">Riwayat<span>›</span></a>
+            </nav>
+            <form method="POST" action="{{ route('logout') }}" class="mt-auto">
+                @csrf
+                <button type="submit" class="btn btn-light text-danger rounded-pill w-100">Keluar</button>
+            </form>
+            <small class="mt-2">IPK · Info Perut Kenyang · v1.0</small>
         </div>
     </aside>
     <main class="container-xl py-4">
         <h1>Riwayat Aktivitas</h1>
-        <p class="muted">Log tidak bisa diubah atau dihapus.</p>
+        <p class="muted">Log perubahan status pesanan (tidak dapat diubah atau dihapus).</p>
         <div class="row g-3 mb-3">
             <div class="col-6 col-lg-3">
-                <div class="box h-100">Aktivitas hari
-                    ini<strong>{{ data_get($activitySummary, 'today_count', 'Belum tersedia') }}</strong></div>
+                <div class="box h-100">Aktivitas hari ini<strong>{{ data_get($activitySummary, 'today_count', 0) }}</strong></div>
             </div>
             <div class="col-6 col-lg-3">
-                <div class="box h-100">Masuk
-                    akun<strong>{{ data_get($activitySummary, 'login_count', 'Belum tersedia') }}</strong></div>
+                <div class="box h-100">Selesai hari ini<strong>{{ data_get($activitySummary, 'login_count', 0) }}</strong></div>
             </div>
             <div class="col-6 col-lg-3">
-                <div class="box h-100">Perubahan
-                    data<strong>{{ data_get($activitySummary, 'change_count', 'Belum tersedia') }}</strong></div>
+                <div class="box h-100">Total log status<strong>{{ data_get($activitySummary, 'change_count', 0) }}</strong></div>
             </div>
             <div class="col-6 col-lg-3">
-                <div class="box h-100">Perlu
-                    Tindakan<strong>{{ data_get($activitySummary, 'needs_review_count', 'Belum tersedia') }}</strong>
-                </div>
+                <div class="box h-100">Menunggu bayar<strong>{{ data_get($activitySummary, 'needs_review_count', 0) }}</strong></div>
             </div>
         </div>
-        <form method="GET" action="{{ url('/admin/riwayat') }}" class="mb-3">
+        <form method="GET" action="{{ route('admin.history') }}" class="mb-3">
             <label class="visually-hidden" for="activitySearch">Cari aktivitas, nomor pesanan, atau nama</label>
             <input id="activitySearch" name="q" value="{{ request('q') }}" class="form-control rounded-pill"
-                placeholder="Cari aktivitas, nomor pesanan, atau nama">
+                placeholder="Cari nomor pesanan, nama petugas, atau catatan lalu tekan Enter">
         </form>
-        <ul class="history">
+        <ul class="history mb-3">
             @forelse ($activities as $activity)
                 <li>
-                    <div><b>{{ data_get($activity, 'created_at_formatted', 'Waktu tidak tersedia') }} ·
-                            {{ data_get($activity, 'actor.name', 'Pengguna tidak tersedia') }}</b>
-                        <small>{{ data_get($activity, 'description', 'Deskripsi aktivitas tidak tersedia') }}</small>
+                    <div>
+                        <b>{{ data_get($activity, 'created_at_formatted') }} · {{ data_get($activity, 'actor.name') }}</b>
+                        <small>{{ data_get($activity, 'description') }}</small>
                     </div>
-                    <div class="ms-auto d-flex align-items-center gap-2 flex-wrap justify-content-end">
-                        <span
-                            class="pill done">{{ data_get($activity, 'category_label', 'Kategori tidak tersedia') }}</span>
+                    <div class="ms-auto">
+                        <span class="pill {{ data_get($activity, 'pill_class', 'done') }}">{{ data_get($activity, 'category_label') }}</span>
                     </div>
                 </li>
             @empty
-                <li>
-                    <div class="muted text-center p-3">Belum ada data aktivitas dari backend.</div>
-                </li>
+                <li><div class="muted text-center p-3 w-100">Belum ada data riwayat aktivitas.</div></li>
             @endforelse
         </ul>
+        @if (method_exists($activities, 'links'))
+            {{ $activities->withQueryString()->links() }}
+        @endif
     </main>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script></script>
 </body>
 
 </html>

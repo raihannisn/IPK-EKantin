@@ -423,91 +423,89 @@
     @php
         $summary = $summary ?? [];
         $latestOrders = $latestOrders ?? collect();
-        $lowStockProducts = $lowStockProducts ?? collect();
+        $lowStockItems = $lowStockItems ?? collect();
         $paymentBreakdown = $paymentBreakdown ?? [];
         $salesChart = $salesChart ?? null;
+        $roleName = auth()->user()?->role?->name ?? 'Admin';
     @endphp
     <header class="top">
-        <a class="logo" href="{{ url('/admin/dashboard') }}"><img src="{{ asset('assets/logos/logo-ipk.png') }}"
+        <a class="logo" href="{{ route('admin.dashboard') }}"><img src="{{ asset('assets/logos/logo-ipk.png') }}"
                 alt="IPK" onerror="this.replaceWith('IPK')"><small>Info Perut<br>Kenyang Kamu!</small></a>
-        <nav class="d-none d-lg-flex"><a class="on" href="{{ url('/admin/dashboard') }}">Dashboard</a><a
-                class="" href="{{ url('/admin/analisis') }}">Analisis</a><a class=""
-                href="{{ url('/admin/produk') }}">Produk</a><a class=""
-                href="{{ url('/admin/pengguna') }}">Pengguna</a><a class=""
-                href="{{ url('/admin/promosi') }}">Promosi</a><a class=""
-                href="{{ url('/admin/riwayat') }}">Riwayat</a></nav>
+        <nav class="d-none d-lg-flex">
+            <a class="on" href="{{ route('admin.dashboard') }}">Dashboard</a>
+            <a href="{{ route('admin.analytics') }}">Analisis</a>
+            <a href="{{ route('admin.products.index') }}">Produk</a>
+            <a href="{{ route('admin.users.index') }}">Pengguna</a>
+            <a href="{{ route('admin.promotions.index') }}">Promosi</a>
+            <a href="{{ route('admin.history') }}">Riwayat</a>
+        </nav>
         <button class="user" data-bs-toggle="offcanvas" data-bs-target="#side" aria-label="Buka menu"><b>☰</b><span
-                class="d-none d-sm-block">{{ auth()->user()?->name ?? 'Nama akun belum tersedia' }}<small>{{ auth()->user()?->role ?? 'Peran belum tersedia' }}</small></span><i></i></button>
+                class="d-none d-sm-block">{{ auth()->user()?->name ?? 'Admin' }}<small>{{ $roleName }}</small></span><i></i></button>
     </header>
     <aside class="offcanvas offcanvas-end" id="side" tabindex="-1">
         <div class="offcanvas-body d-flex flex-column text-center">
             <button class="btn-close ms-auto" data-bs-dismiss="offcanvas" aria-label="Tutup"></button>
             <div class="avatar"></div>
-            <b>{{ auth()->user()?->name ?? 'Nama akun belum tersedia' }}</b><small>{{ auth()->user()?->role ?? 'Peran belum tersedia' }}</small>
-            <nav class="side"><a class="on" href="{{ url('/admin/dashboard') }}">Dashboard<span>›</span></a><a
-                    class="" href="{{ url('/admin/analisis') }}">Analisis<span>›</span></a><a class=""
-                    href="{{ url('/admin/produk') }}">Produk<span>›</span></a><a class=""
-                    href="{{ url('/admin/pengguna') }}">Pengguna<span>›</span></a><a class=""
-                    href="{{ url('/admin/promosi') }}">Promosi<span>›</span></a><a class=""
-                    href="{{ url('/admin/riwayat') }}">Riwayat<span>›</span></a></nav>
-            <button class="btn btn-light text-danger rounded-pill mt-auto">Keluar</button><small class="mt-2">IPK ·
-                Info Perut Kenyang · v1.0</small>
+            <b>{{ auth()->user()?->name ?? 'Admin' }}</b><small>{{ $roleName }}</small>
+            <nav class="side">
+                <a class="on" href="{{ route('admin.dashboard') }}">Dashboard<span>›</span></a>
+                <a href="{{ route('admin.analytics') }}">Analisis<span>›</span></a>
+                <a href="{{ route('admin.products.index') }}">Produk<span>›</span></a>
+                <a href="{{ route('admin.users.index') }}">Pengguna<span>›</span></a>
+                <a href="{{ route('admin.promotions.index') }}">Promosi<span>›</span></a>
+                <a href="{{ route('admin.history') }}">Riwayat<span>›</span></a>
+            </nav>
+            <form method="POST" action="{{ route('logout') }}" class="mt-auto">
+                @csrf
+                <button type="submit" class="btn btn-light text-danger rounded-pill w-100">Keluar</button>
+            </form>
+            <small class="mt-2">IPK · Info Perut Kenyang · v1.0</small>
         </div>
     </aside>
     <main class="container-xl py-4">
-        <form method="GET" action="{{ url('/admin/dashboard') }}" class="mb-3">
-            <label class="visually-hidden" for="dashboardSearch">Cari pesanan, kantin, produk, atau pengguna</label>
+        <form method="GET" action="{{ route('admin.dashboard') }}" class="mb-3">
+            <label class="visually-hidden" for="dashboardSearch">Cari pesanan atau nama pembeli</label>
             <input id="dashboardSearch" name="q" value="{{ request('q') }}"
-                class="form-control rounded-pill p-3" placeholder="Cari pesanan, nama kantin, produk, atau user...">
+                class="form-control rounded-pill p-3" placeholder="Cari nomor pesanan atau nama pembeli...">
         </form>
         <div class="row g-3">
             <div class="col-lg-8">
                 <h2>Ringkasan Hari Ini</h2>
                 <div class="row g-3 mb-3">
                     <div class="col-6 col-lg-3">
-                        <div class="box h-100">User
-                            Aktif<strong>{{ data_get($summary, 'active_users', 'Belum tersedia') }}</strong></div>
+                        <div class="box h-100">User Aktif<strong>{{ data_get($summary, 'active_users', 0) }}</strong></div>
                     </div>
                     <div class="col-6 col-lg-3">
-                        <div class="box h-100">Jumlah
-                            Pesanan<strong>{{ data_get($summary, 'orders_count', 'Belum tersedia') }}</strong></div>
+                        <div class="box h-100">Pesanan Hari Ini<strong>{{ data_get($summary, 'orders_count', 0) }}</strong></div>
                     </div>
                     <div class="col-6 col-lg-3">
-                        <div class="box h-100">Kantin
-                            Aktif<strong>{{ data_get($summary, 'active_canteens', 'Belum tersedia') }}</strong></div>
+                        <div class="box h-100">Kategori Menu<strong>{{ data_get($summary, 'active_canteens', 0) }}</strong></div>
                     </div>
                     <div class="col-6 col-lg-3">
-                        <div class="box h-100">Total
-                            Penjualan<strong>{{ data_get($summary, 'sales_formatted', 'Belum tersedia') }}</strong>
-                        </div>
+                        <div class="box h-100">Penjualan Hari Ini<strong>{{ data_get($summary, 'sales_formatted', 'Rp0') }}</strong></div>
                     </div>
                 </div>
                 <h2>Pesanan Terbaru</h2>
-                <ul class="history">
+                <ul class="history mb-3">
                     @forelse ($latestOrders as $order)
                         <li>
-                            <div><b>{{ data_get($order, 'code', 'Kode pesanan tidak tersedia') }} ·
-                                    {{ data_get($order, 'customer.name', 'Pembeli tidak tersedia') }}</b>
-                                <small>{{ data_get($order, 'created_at_formatted', 'Waktu tidak tersedia') }} ·
-                                    {{ data_get($order, 'payment_method_label', 'Metode bayar tidak tersedia') }}</small>
+                            <div><b>{{ data_get($order, 'code') }} · {{ data_get($order, 'customer.name') }}</b>
+                                <small>{{ data_get($order, 'created_at_formatted') }} · {{ data_get($order, 'payment_method_label') }}</small>
                             </div>
                             <div class="ms-auto d-flex align-items-center gap-2 flex-wrap justify-content-end">
-                                <b>{{ data_get($order, 'total_formatted', 'Total tidak tersedia') }}</b>
-                                <span
-                                    class="pill done">{{ data_get($order, 'status_label', 'Status tidak tersedia') }}</span>
+                                <b>{{ data_get($order, 'total_formatted') }}</b>
+                                <span class="pill {{ data_get($order, 'pill_class', 'done') }}">{{ data_get($order, 'status_label') }}</span>
                                 <a class="btn btn-sm btn-outline-secondary rounded-pill"
-                                    href="{{ url('/admin/riwayat') }}?order={{ data_get($order, 'id') }}">Detail</a>
+                                    href="{{ route('admin.history', ['order' => data_get($order, 'id')]) }}">Detail</a>
                             </div>
                         </li>
                     @empty
-                        <li>
-                            <div class="role-empty">Belum ada data pesanan dari backend.</div>
-                        </li>
+                        <li><div class="muted text-center p-3 w-100">Belum ada pesanan.</div></li>
                     @endforelse
                 </ul>
                 <div class="box mb-3">
-                    <h2>Analisis Penjualan</h2>
-                    @if (!empty($salesChart['labels']) && !empty($salesChart['values']))
+                    <h2>Analisis Penjualan (7 Hari Terakhir)</h2>
+                    @if (!empty($salesChart['labels']))
                         <canvas id="g" height="90"></canvas>
                     @else
                         <p class="muted mb-0">Data grafik belum tersedia.</p>
@@ -517,45 +515,44 @@
             <div class="col-lg-4">
                 <div class="box mb-3">
                     <h2>Perlu Diproses!</h2>
-                    <p>{{ data_get($summary, 'cash_pending', 'Belum tersedia') }} pesanan tunai menunggu kasir</p>
-                    <p>{{ data_get($summary, 'preparing', 'Belum tersedia') }} pesanan sedang dimasak</p>
-                    <a class="act d-inline-block" href="{{ url('/admin/riwayat') }}">Buka Status Pesanan</a>
+                    <p>{{ data_get($summary, 'cash_pending', 0) }} pesanan tunai menunggu kasir</p>
+                    <p>{{ data_get($summary, 'preparing', 0) }} pesanan sedang diproses dapur</p>
+                    <a class="act d-inline-block text-center" href="{{ route('admin.history') }}">Buka Riwayat Pesanan</a>
                 </div>
                 <div class="box mb-3">
                     <h2>Stok Menipis!</h2>
-                    <ul class="history">
-                        @forelse ($lowStockProducts as $product)
+                    <ul class="history mb-2">
+                        @forelse ($lowStockItems as $product)
                             <li>
                                 <div>
-                                    <b>{{ data_get($product, 'name', 'Nama produk tidak tersedia') }}</b><small>{{ data_get($product, 'canteen.name', 'Kantin tidak tersedia') }}</small>
+                                    <b>{{ data_get($product, 'name') }}</b>
+                                    <small>{{ data_get($product, 'category_name') }}</small>
                                 </div>
-                                <div class="ms-auto d-flex align-items-center gap-2 flex-wrap justify-content-end">
-                                    <span
-                                        class="pill {{ data_get($product, 'stock', 0) <= 0 ? 'no' : 'wait' }}">{{ data_get($product, 'stock_label', 'Status stok tidak tersedia') }}</span>
+                                <div class="ms-auto">
+                                    <span class="pill {{ data_get($product, 'stock', 0) <= 0 ? 'no' : 'wait' }}">{{ data_get($product, 'stock_label') }}</span>
                                 </div>
                             </li>
                         @empty
-                            <li>
-                                <div class="role-empty">Belum ada data stok dari backend.</div>
-                            </li>
+                            <li><div class="muted p-2">Semua stok aman.</div></li>
                         @endforelse
-                    </ul><a class="btn-main d-inline-block" href="{{ url('/admin/produk') }}">Tambah Produk</a>
+                    </ul>
+                    <a class="btn-main d-inline-block" href="{{ route('admin.products.index') }}">Kelola Produk</a>
                 </div>
                 <div class="box mb-3">
-                    <h2>Metode pembayaran</h2>
+                    <h2>Metode Pembayaran</h2>
                     @forelse ($paymentBreakdown as $payment)
                         <div class="kv">
                             <b>{{ data_get($payment, 'method_label') }}</b><span>{{ data_get($payment, 'percentage') }}%</span>
                         </div>
                     @empty
-                        <p class="muted mb-0">Data metode pembayaran belum tersedia.</p>
+                        <p class="muted mb-0">Belum ada pembayaran lunas.</p>
                     @endforelse
                 </div>
             </div>
         </div>
     </main>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    @if (!empty($salesChart['labels']) && !empty($salesChart['values']))
+    @if (!empty($salesChart['labels']))
         <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
         <script>
             new Chart(document.getElementById('g'), {
@@ -563,18 +560,12 @@
                 data: {
                     labels: @json($salesChart['labels']),
                     datasets: [{
-                        label: 'Penjualan',
+                        label: 'Penjualan (Rp)',
                         data: @json($salesChart['values']),
                         backgroundColor: '#c2410c'
                     }]
                 },
-                options: {
-                    scales: {
-                        y: {
-                            beginAtZero: true
-                        }
-                    }
-                }
+                options: { scales: { y: { beginAtZero: true } } }
             });
         </script>
     @endif
