@@ -28,6 +28,10 @@ class DemoTransactionSeeder extends Seeder
         $minuman = Product::where('slug', 'lemon-tea')->firstOrFail();
         $mieGoreng = Product::where('slug', 'mie-goreng')->firstOrFail();
         $promo = Promotion::where('code', 'IPK2026')->firstOrFail();
+        $nasgorSubtotal = (float) $nasgor->price * 2;
+        $minumanSubtotal = (float) $minuman->price * 2;
+        $subtotal = $nasgorSubtotal + $minumanSubtotal;
+        $discountAmount = $promo->calculateDiscount($subtotal);
 
         $cart = Cart::firstOrCreate(
             ['user_id' => $pembeli->id],
@@ -53,9 +57,9 @@ class DemoTransactionSeeder extends Seeder
             'order_number' => $orderNumber,
             'user_id' => $pembeli->id,
             'promotion_id' => $promo->id,
-            'subtotal' => 62000,
-            'discount_amount' => 6200,
-            'total_amount' => 55800,
+            'subtotal' => $subtotal,
+            'discount_amount' => $discountAmount,
+            'total_amount' => $subtotal - $discountAmount,
             'order_status' => 'processing',
             'notes' => 'Pedas sedang ya',
         ]);
@@ -66,7 +70,7 @@ class DemoTransactionSeeder extends Seeder
             'product_name' => $nasgor->name,
             'product_price' => $nasgor->price,
             'quantity' => 2,
-            'subtotal' => 50000,
+            'subtotal' => $nasgorSubtotal,
             'notes' => 'Pedas sedang',
         ]);
 
@@ -76,14 +80,14 @@ class DemoTransactionSeeder extends Seeder
             'product_name' => $minuman->name,
             'product_price' => $minuman->price,
             'quantity' => 2,
-            'subtotal' => 12000,
+            'subtotal' => $minumanSubtotal,
             'notes' => 'Es sedikit',
         ]);
 
         Payment::create([
             'order_id' => $order->id,
             'payment_method' => 'cash',
-            'amount' => 55800,
+            'amount' => $subtotal - $discountAmount,
             'payment_status' => 'paid',
             'confirmed_by' => $kasir->id,
             'paid_at' => now()->subMinutes(10),

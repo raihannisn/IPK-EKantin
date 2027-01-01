@@ -16,10 +16,10 @@ class PromotionSeeder extends Seeder
         $promotions = [
             [
                 'code' => 'IPK2026',       
-                'name' => 'Diskon 15%',       
-                'description' => 'Potongan 15% untuk minimal pembelian Rp50.000 (maks. Rp15.000)',       
+                'name' => 'Diskon 10%',
+                'description' => 'Potongan 10% untuk minimal pembelian Rp50.000 (maks. Rp15.000)',
                 'discount_type' => 'percentage',       
-                'discount_value' => 10,       
+                'discount_value' => 10,
                 'min_order_amount' => 50000,       
                 'max_discount' => 15000,       
                 'start_date' => now()->subDay(),       
@@ -29,7 +29,7 @@ class PromotionSeeder extends Seeder
             [
                 'code' => 'IPKKENYANG',       
                 'name' => 'Potongan Langsung Rp10.000',       
-                'description' => 'Potongan 15% untuk minimal pembelian Rp50.000 (maks. Rp15.000)',       
+                'description' => 'Potongan Rp10.000 untuk minimal pembelian Rp30.000',
                 'discount_type' => 'fixed',       
                 'discount_value' => 10000,       
                 'min_order_amount' => 30000,       
