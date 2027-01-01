@@ -27,6 +27,7 @@ class DashboardController extends Controller
         return view('dashboard', [
             'roleLabel' => 'Kasir',
             'dashboardData' => $data,
+            ...StaffWorkspaceController::buildCashierDashboardViewData($data),
         ]);
     }
 
@@ -44,6 +45,7 @@ class DashboardController extends Controller
         return view('dashboard', [
             'roleLabel' => 'Dapur',
             'dashboardData' => $data,
+            ...StaffWorkspaceController::buildKitchenQueueViewData($data),
         ]);
     }
 

@@ -1,17 +1,19 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Dashboard') }}
-        </h2>
-    </x-slot>
-
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900">
-                    Selamat datang, {{ auth()->user()->name }}! Anda login sebagai <strong>{{ $roleLabel ?? auth()->user()->role?->name }}</strong>.
-                </div>
+@if (($roleLabel ?? null) === 'Kasir')
+    @include('cashier.dashboard')
+@elseif (($roleLabel ?? null) === 'Dapur')
+    @include('kitchen.antrean')
+@elseif (($roleLabel ?? null) === 'Pembeli')
+    @include('buyer.dashboard')
+@else
+    <x-app-layout>
+        <div class="container py-5">
+            <div class="card-ipk">
+                <h1 class="page-title mb-2">Dashboard</h1>
+                <p class="mb-0">
+                    Selamat datang, <strong>{{ auth()->user()->name }}</strong>!
+                    Anda login sebagai <strong>{{ $roleLabel ?? auth()->user()->role?->name }}</strong>.
+                </p>
             </div>
         </div>
-    </div>
-</x-app-layout>
+    </x-app-layout>
+@endif

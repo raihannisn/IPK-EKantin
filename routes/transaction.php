@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\StaffWorkspaceController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\MidtransWebhookController;
@@ -58,3 +59,25 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('role:pembeli,kasir,admin')
         ->name('orders.cancel');
 });
+
+// Workspace Kasir (FE + BE terintegrasi)
+Route::middleware(['auth', 'role:kasir,admin'])
+    ->prefix('cashier')
+    ->name('cashier.')
+    ->group(function () {
+        Route::get('/dashboard', [StaffWorkspaceController::class, 'cashierDashboard'])->name('dashboard');
+        Route::get('/pesanan', [StaffWorkspaceController::class, 'cashierOrders'])->name('orders');
+        Route::get('/pesanan/{order}', [StaffWorkspaceController::class, 'cashierOrderDetail'])->name('orders.show');
+        Route::get('/pesanan/{order}/struk', [StaffWorkspaceController::class, 'cashierOrderReceipt'])->name('orders.receipt');
+        Route::get('/riwayat', [StaffWorkspaceController::class, 'cashierHistory'])->name('history');
+    });
+
+// Workspace Dapur (FE + BE terintegrasi)
+Route::middleware(['auth', 'role:dapur,admin'])
+    ->prefix('kitchen')
+    ->name('kitchen.')
+    ->group(function () {
+        Route::get('/antrean', [StaffWorkspaceController::class, 'kitchenQueue'])->name('queue');
+        Route::get('/detail/{order?}', [StaffWorkspaceController::class, 'kitchenDetail'])->name('detail');
+        Route::get('/riwayat', [StaffWorkspaceController::class, 'kitchenHistory'])->name('history');
+    });

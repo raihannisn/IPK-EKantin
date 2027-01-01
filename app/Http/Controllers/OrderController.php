@@ -183,6 +183,10 @@ class OrderController extends Controller
             ]);
         }
 
+        if ($request->user()->role?->slug !== 'pembeli') {
+            return back()->with('success', "Pesanan {$cancelled->order_number} berhasil dibatalkan.");
+        }
+
         return redirect()
             ->route('orders.show', ['order' => $cancelled, 'view' => 'status'])
             ->with('success', "Pesanan {$cancelled->order_number} berhasil dibatalkan.");
