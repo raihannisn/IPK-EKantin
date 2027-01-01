@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\AdminOrderReportRequest;
+use App\Http\Requests\UserRequest;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -13,6 +14,7 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -278,12 +280,14 @@ class AdminWorkspaceController extends Controller
         $users = $query->paginate(15)->withQueryString();
         $users->through(fn (User $user): array => [
             'id' => $user->id,
+            'role_id' => $user->role_id,
             'name' => $user->name,
             'username' => $user->username,
             'email' => $user->email,
             'phone' => $user->phone,
             'role_label' => $user->role?->name ?? '-',
             'is_active' => (bool) $user->is_active,
+            'is_self' => $user->id === $request->user()->id,
             'status_label' => $user->is_active ? 'Aktif' : 'Nonaktif',
             'pill_class' => $user->is_active ? 'ok' : 'no',
         ]);
@@ -318,6 +322,57 @@ class AdminWorkspaceController extends Controller
 
         return redirect()->route('admin.users.index')
             ->with('success', "Pengguna \"{$validated['name']}\" berhasil ditambahkan.");
+    }
+
+    public function updateUser(UserRequest $request, User $user): RedirectResponse
+    {
+        $validated = $request->validated();
+        $errors = [];
+
+        if ($user->is($request->user())) {
+            $selectedRoleSlug = Role::query()->whereKey($validated['role_id'])->value('slug');
+
+            if ($selectedRoleSlug !== 'admin') {
+                $errors['role_id'] = 'Anda tidak dapat menurunkan role akun sendiri.';
+            }
+        }
+
+        if ($request->has('is_active')) {
+            $errors['is_active'] = $user->is($request->user()) && ! $request->boolean('is_active')
+                ? 'Anda tidak dapat menonaktifkan akun sendiri.'
+                : 'Ubah status akun melalui tombol aktivasi.';
+        }
+
+        if ($errors !== []) {
+            $oldInput = array_merge($request->except('password'), [
+                'role_id' => $user->is($request->user()) ? $user->role_id : $validated['role_id'],
+                'user_edit' => '1',
+                'user_edit_id' => $user->id,
+                'user_is_self' => $user->is($request->user()) ? '1' : '0',
+            ]);
+
+            return redirect()->route('admin.users.index')
+                ->withErrors($errors)
+                ->withInput($oldInput);
+        }
+
+        DB::transaction(function () use ($validated, $user): void {
+            $data = [
+                'name' => $validated['name'],
+                'username' => $validated['username'],
+                'email' => $validated['email'],
+                'role_id' => $validated['role_id'],
+            ];
+
+            if (! empty($validated['password'])) {
+                $data['password'] = Hash::make($validated['password']);
+            }
+
+            $user->update($data);
+        });
+
+        return redirect()->route('admin.users.index')
+            ->with('success', "Data pengguna \"{$user->name}\" berhasil diperbarui.");
     }
 
     public function toggleUser(Request $request, User $user): RedirectResponse

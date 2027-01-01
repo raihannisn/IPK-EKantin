@@ -51,6 +51,7 @@ Route::middleware(['auth', 'role:admin'])
 
         Route::get('/pengguna', [AdminWorkspaceController::class, 'users'])->name('users.index');
         Route::post('/pengguna', [AdminWorkspaceController::class, 'storeUser'])->name('users.store');
+        Route::put('/pengguna/{user}', [AdminWorkspaceController::class, 'updateUser'])->name('users.update');
         Route::patch('/pengguna/{user}/toggle', [AdminWorkspaceController::class, 'toggleUser'])->name('users.toggle');
 
         Route::get('/promosi', [AdminWorkspaceController::class, 'promotions'])->name('promotions.index');

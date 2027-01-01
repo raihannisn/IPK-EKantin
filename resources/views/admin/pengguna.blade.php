@@ -501,7 +501,15 @@
                             <div class="ms-auto d-flex align-items-center gap-2 flex-wrap justify-content-end">
                                 <span>{{ $user['role_label'] }}</span>
                                 <span class="pill {{ $user['pill_class'] }}">{{ $user['status_label'] }}</span>
-                                @if ($user['id'] !== auth()->id())
+                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill"
+                                    data-id="{{ $user['id'] }}"
+                                    data-name="{{ $user['name'] }}"
+                                    data-username="{{ $user['username'] }}"
+                                    data-email="{{ $user['email'] }}"
+                                    data-role-id="{{ $user['role_id'] }}"
+                                    data-is-self="{{ $user['is_self'] ? '1' : '0' }}"
+                                    onclick="editUser(this)">Edit</button>
+                                @if (! $user['is_self'])
                                     <form method="POST" action="{{ route('admin.users.toggle', $user['id']) }}">
                                         @csrf
                                         @method('PATCH')
@@ -553,8 +561,89 @@
                 </div>
             </div>
         </div>
+        <div class="modal fade" id="userEditModal" tabindex="-1" aria-labelledby="userEditTitle" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content rounded-4">
+                    <form id="userEditForm" method="POST" action="{{ route('admin.users.update', '__ID__') }}">
+                        @csrf
+                        @method('PUT')
+                        <input type="hidden" name="user_edit" value="1">
+                        <input type="hidden" name="user_edit_id" id="userEditId" value="{{ old('user_edit_id') }}">
+                        <input type="hidden" name="user_is_self" id="userEditIsSelf" value="{{ old('user_is_self', '0') }}">
+                        <input type="hidden" name="role_id" id="userEditRoleId" value="{{ old('role_id') }}">
+                        <div class="modal-header">
+                            <h2 class="modal-title" id="userEditTitle">Edit Pengguna</h2>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                        </div>
+                        <div class="modal-body">
+                            <label for="userEditName" class="d-block mb-2">Nama lengkap
+                                <input id="userEditName" name="name" value="{{ old('name') }}" class="form-control" required>
+                            </label>
+                            <label for="userEditUsername" class="d-block mb-2">Username
+                                <input id="userEditUsername" name="username" value="{{ old('username') }}" class="form-control" required>
+                            </label>
+                            <label for="userEditEmail" class="d-block mb-2">Email
+                                <input id="userEditEmail" name="email" type="email" value="{{ old('email') }}" class="form-control" required>
+                            </label>
+                            <label for="userEditRoleSelect" class="d-block mb-2">Peran
+                                <select id="userEditRoleSelect" class="form-select" required>
+                                    @foreach ($roles as $role)
+                                        <option value="{{ $role->id }}" @selected(old('role_id') == $role->id)>{{ $role->name }}</option>
+                                    @endforeach
+                                </select>
+                            </label>
+                            <label for="userEditPassword" class="d-block mb-2">Ubah Password (opsional)
+                                <input id="userEditPassword" name="password" type="password" class="form-control"
+                                    minlength="8" autocomplete="new-password" placeholder="Kosongkan jika tidak diubah">
+                            </label>
+                            <small id="userEditSelfNote" class="muted d-none">
+                                Role akun Anda dikunci agar tidak berubah tanpa sengaja.
+                            </small>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Batal</button>
+                            <button type="submit" class="btn-main">Simpan Perubahan</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
     </main>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const userEditUrlTemplate = @json(route('admin.users.update', '__ID__'));
+        const userEditModal = new bootstrap.Modal(document.getElementById('userEditModal'));
+        const userEditRoleSelect = document.getElementById('userEditRoleSelect');
+
+        userEditRoleSelect.addEventListener('change', function () {
+            document.getElementById('userEditRoleId').value = this.value;
+        });
+
+        function editUser(button) {
+            const user = button.dataset;
+            const isSelf = user.isSelf === '1';
+
+            document.getElementById('userEditForm').action = userEditUrlTemplate.replace('__ID__', user.id);
+            document.getElementById('userEditId').value = user.id;
+            document.getElementById('userEditName').value = user.name;
+            document.getElementById('userEditUsername').value = user.username;
+            document.getElementById('userEditEmail').value = user.email;
+            document.getElementById('userEditPassword').value = '';
+            document.getElementById('userEditRoleId').value = user.roleId;
+            userEditRoleSelect.value = user.roleId;
+            userEditRoleSelect.disabled = isSelf;
+            document.getElementById('userEditIsSelf').value = isSelf ? '1' : '0';
+            document.getElementById('userEditSelfNote').classList.toggle('d-none', !isSelf);
+            userEditModal.show();
+        }
+
+        @if ($errors->any() && old('user_edit'))
+            document.getElementById('userEditForm').action = userEditUrlTemplate.replace('__ID__', @json(old('user_edit_id')));
+            userEditModal.show();
+            userEditRoleSelect.disabled = @json(old('user_is_self') === '1');
+            document.getElementById('userEditSelfNote').classList.toggle('d-none', !userEditRoleSelect.disabled);
+        @endif
+    </script>
 </body>
 
 </html>
