@@ -1,12 +1,12 @@
 <?php
 
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminWorkspaceController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\MasterDataCsvController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\PromotionController;
 use App\Http\Controllers\UserController;
-use App\Http\Controllers\AdminWorkspaceController;
 use Illuminate\Support\Facades\Route;
 
 // Katalog read-only untuk Pembeli / FE
@@ -38,7 +38,7 @@ Route::middleware(['auth', 'role:admin'])
         });
     });
 
-    Route::middleware(['auth', 'role:admin'])
+Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {

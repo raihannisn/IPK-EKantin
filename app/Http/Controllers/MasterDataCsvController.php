@@ -151,7 +151,11 @@ class MasterDataCsvController extends Controller
         [$headers, $records] = $this->readCsv($request->file('file')->getRealPath());
 
         if (! in_array('name', $headers, true)) {
-            return back()->with('error', 'Header CSV kategori wajib menyertakan kolom "name".');
+            return $this->importErrorRedirect(
+                $request,
+                'categories',
+                'Header CSV kategori wajib menyertakan kolom "name".'
+            );
         }
 
         $errors = [];
@@ -197,28 +201,15 @@ class MasterDataCsvController extends Controller
 
                     $imported++;
                 }
-
-                if ($imported === 0 && ! empty($errors)) {
-                    throw new \RuntimeException('Semua baris CSV kategori gagal divalidasi.');
-                }
             });
         } catch (\Throwable $e) {
             Log::error('Import CSV kategori gagal', ['error' => $e->getMessage()]);
 
-            return back()
-                ->with('error', 'Import CSV kategori gagal.')
+            return $this->importErrorRedirect($request, 'categories', 'Import CSV kategori gagal.')
                 ->with('import_errors', $errors);
         }
 
-        $redirect = redirect()
-            ->route('admin.master.categories.index')
-            ->with('success', "Import CSV kategori selesai: {$imported} baris diproses.");
-
-        if (! empty($errors)) {
-            $redirect->with('import_errors', $errors);
-        }
-
-        return $redirect;
+        return $this->importSuccessRedirect($request, 'categories', $imported, $errors);
     }
 
     public function importProducts(Request $request): RedirectResponse
@@ -231,7 +222,11 @@ class MasterDataCsvController extends Controller
 
         foreach (['category_slug', 'name', 'price', 'stock'] as $requiredCol) {
             if (! in_array($requiredCol, $headers, true)) {
-                return back()->with('error', "Header CSV produk wajib menyertakan kolom \"{$requiredCol}\".");
+                return $this->importErrorRedirect(
+                    $request,
+                    'products',
+                    "Header CSV produk wajib menyertakan kolom \"{$requiredCol}\"."
+                );
             }
         }
 
@@ -288,28 +283,48 @@ class MasterDataCsvController extends Controller
 
                     $imported++;
                 }
-
-                if ($imported === 0 && ! empty($errors)) {
-                    throw new \RuntimeException('Semua baris CSV produk gagal divalidasi.');
-                }
             });
         } catch (\Throwable $e) {
             Log::error('Import CSV produk gagal', ['error' => $e->getMessage()]);
 
-            return back()
-                ->with('error', 'Import CSV produk gagal.')
+            return $this->importErrorRedirect($request, 'products', 'Import CSV produk gagal.')
                 ->with('import_errors', $errors);
         }
 
-        $redirect = redirect()
-            ->route('admin.master.products.index')
-            ->with('success', "Import CSV produk selesai: {$imported} baris diproses.");
+        return $this->importSuccessRedirect($request, 'products', $imported, $errors);
+    }
 
-        if (! empty($errors)) {
+    /**
+     * @param  array<int, string>  $errors
+     */
+    private function importSuccessRedirect(Request $request, string $type, int $imported, array $errors): RedirectResponse
+    {
+        $failed = count($errors);
+        $label = $type === 'categories' ? 'kategori' : 'produk';
+        $route = $request->input('return_to') === 'products'
+            ? 'admin.products.index'
+            : ($type === 'categories' ? 'admin.master.categories.index' : 'admin.master.products.index');
+
+        $redirect = redirect()
+            ->route($route)
+            ->with('success', "Import CSV {$label} selesai: {$imported} baris berhasil, {$failed} baris gagal.")
+            ->with('imported_count', $imported)
+            ->with('failed_count', $failed);
+
+        if ($failed > 0) {
             $redirect->with('import_errors', $errors);
         }
 
         return $redirect;
+    }
+
+    private function importErrorRedirect(Request $request, string $type, string $message): RedirectResponse
+    {
+        $route = $request->input('return_to') === 'products'
+            ? 'admin.products.index'
+            : ($type === 'categories' ? 'admin.master.categories.index' : 'admin.master.products.index');
+
+        return redirect()->route($route)->with('error', $message);
     }
 
     private function downloadCsv(string $filename, array $headers, iterable $rows): StreamedResponse

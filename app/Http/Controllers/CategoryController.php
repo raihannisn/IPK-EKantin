@@ -48,13 +48,12 @@ class CategoryController extends Controller
 
             Category::create($data);
 
-            return redirect()
-                ->route('admin.master.categories.index')
+            return $this->redirectToList($request)
                 ->with('success', 'Kategori berhasil ditambahkan.');
         } catch (\Throwable $e) {
             Log::error('Gagal membuat kategori', ['error' => $e->getMessage()]);
 
-            return back()
+            return $this->redirectToList($request)
                 ->withInput()
                 ->with('error', 'Terjadi kesalahan saat menyimpan kategori.');
         }
@@ -85,8 +84,7 @@ class CategoryController extends Controller
                 Storage::disk('public')->delete($category->getOriginal('image'));
             }
 
-            return redirect()
-                ->route('admin.master.categories.index')
+            return $this->redirectToList($request)
                 ->with('success', 'Kategori berhasil diperbarui.');
         } catch (\Throwable $e) {
             if ($newImagePath) {
@@ -95,16 +93,17 @@ class CategoryController extends Controller
 
             Log::error('Gagal memperbarui kategori', ['category_id' => $category->id, 'error' => $e->getMessage()]);
 
-            return back()
+            return $this->redirectToList($request)
                 ->withInput()
                 ->with('error', 'Terjadi kesalahan saat memperbarui kategori.');
         }
     }
 
-    public function destroy(Category $category): RedirectResponse
+    public function destroy(Request $request, Category $category): RedirectResponse
     {
         if ($category->products()->exists()) {
-            return back()->with('error', 'Kategori tidak dapat dihapus karena masih memiliki produk.');
+            return $this->redirectToList($request)
+                ->with('error', 'Kategori tidak dapat dihapus karena masih memiliki produk.');
         }
 
         try {
@@ -115,14 +114,23 @@ class CategoryController extends Controller
                 Storage::disk('public')->delete($oldImage);
             }
 
-            return redirect()
-                ->route('admin.master.categories.index')
+            return $this->redirectToList($request)
                 ->with('success', 'Kategori berhasil dihapus.');
         } catch (\Throwable $e) {
             Log::error('Gagal menghapus kategori', ['category_id' => $category->id, 'error' => $e->getMessage()]);
 
-            return back()->with('error', 'Terjadi kesalahan saat menghapus kategori.');
+            return $this->redirectToList($request)
+                ->with('error', 'Terjadi kesalahan saat menghapus kategori.');
         }
+    }
+
+    private function redirectToList(Request $request): RedirectResponse
+    {
+        $route = $request->input('return_to') === 'products'
+            ? 'admin.products.index'
+            : 'admin.master.categories.index';
+
+        return redirect()->route($route);
     }
 
     private function generateUniqueSlug(string $name, ?string $customSlug, ?int $ignoreId = null): string

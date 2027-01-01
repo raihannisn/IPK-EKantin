@@ -461,17 +461,76 @@
     </aside>
     <main class="container-xl py-4">
         @if (session('success'))
-            <div class="alert alert-success rounded-4 py-2 px-3">{{ session('success') }}</div>
+            <div class="alert {{ session('failed_count', 0) > 0 ? 'alert-warning' : 'alert-success' }} rounded-4 py-2 px-3">
+                {{ session('success') }}
+            </div>
+        @endif
+        @if (session('error'))
+            <div class="alert alert-danger rounded-4 py-2 px-3">{{ session('error') }}</div>
         @endif
         @if ($errors->any())
             <div class="alert alert-danger rounded-4 py-2 px-3">{{ $errors->first() }}</div>
+        @endif
+        @if (session()->has('imported_count'))
+            <div class="alert {{ session('failed_count', 0) > 0 ? 'alert-warning' : 'alert-info' }} rounded-4 py-2 px-3">
+                Import selesai: {{ session('imported_count') }} baris berhasil dan {{ session('failed_count', 0) }} baris gagal.
+                @if (session('import_errors'))
+                    <ul class="mb-0 mt-2">
+                        @foreach (session('import_errors') as $importError)
+                            <li>{{ $importError }}</li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
+        @endif
+        @if (session('import_errors') && ! session()->has('imported_count'))
+            <div class="alert alert-warning rounded-4 py-2 px-3">
+                <strong>Baris CSV yang gagal:</strong>
+                <ul class="mb-0 mt-2">
+                    @foreach (session('import_errors') as $importError)
+                        <li>{{ $importError }}</li>
+                    @endforeach
+                </ul>
+            </div>
         @endif
 
         <div class="row g-3">
             <div class="col-lg-8">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                     <h1 class="m-0">Daftar Produk</h1>
-                    <a href="{{ route('admin.master.csv.products.export') }}" class="btn btn-light rounded-pill btn-sm">Ekspor CSV</a>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{{ route('admin.master.csv.products.export') }}" class="btn btn-light rounded-pill btn-sm">Ekspor Produk CSV</a>
+                        <a href="{{ route('admin.master.csv.categories.export') }}" class="btn btn-light rounded-pill btn-sm">Ekspor Kategori CSV</a>
+                    </div>
+                </div>
+                <div class="box mb-3">
+                    <h2>Impor CSV</h2>
+                    <div class="row g-3">
+                        <form method="POST" action="{{ route('admin.master.csv.products.import') }}"
+                            enctype="multipart/form-data" class="col-md-6">
+                            @csrf
+                            <input type="hidden" name="return_to" value="products">
+                            <label for="importProductsFile" class="form-label">Impor produk</label>
+                            <div class="input-group">
+                                <input id="importProductsFile" type="file" name="file" class="form-control"
+                                    accept=".csv,text/csv" required>
+                                <button class="btn btn-outline-success" type="submit">Impor</button>
+                            </div>
+                            <small>CSV wajib memiliki category_slug, name, price, dan stock.</small>
+                        </form>
+                        <form method="POST" action="{{ route('admin.master.csv.categories.import') }}"
+                            enctype="multipart/form-data" class="col-md-6">
+                            @csrf
+                            <input type="hidden" name="return_to" value="products">
+                            <label for="importCategoriesFile" class="form-label">Impor kategori</label>
+                            <div class="input-group">
+                                <input id="importCategoriesFile" type="file" name="file" class="form-control"
+                                    accept=".csv,text/csv" required>
+                                <button class="btn btn-outline-success" type="submit">Impor</button>
+                            </div>
+                            <small>CSV wajib memiliki kolom name.</small>
+                        </form>
+                    </div>
                 </div>
                 <form method="GET" action="{{ route('admin.products.index') }}" class="row g-2 mb-3">
                     <div class="col-md-7">
@@ -522,6 +581,61 @@
                 @if (method_exists($products, 'links'))
                     {{ $products->withQueryString()->links() }}
                 @endif
+                <section class="box mt-4" aria-labelledby="categoryManagementTitle">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h2 id="categoryManagementTitle" class="mb-1">Kelola Kategori</h2>
+                            <small>Tambah, ubah, atau hapus kategori produk.</small>
+                        </div>
+                        <button type="button" class="btn-main" onclick="createCategory()">Tambah Kategori</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Nama</th>
+                                    <th>Slug</th>
+                                    <th>Produk</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse ($categories as $category)
+                                    <tr>
+                                        <td>{{ $category->name }}</td>
+                                        <td>{{ $category->slug }}</td>
+                                        <td>{{ $category->products_count }}</td>
+                                        <td>{{ $category->is_active ? 'Aktif' : 'Nonaktif' }}</td>
+                                        <td>
+                                            <div class="d-flex gap-2">
+                                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill"
+                                                    data-id="{{ $category->id }}"
+                                                    data-name="{{ $category->name }}"
+                                                    data-slug="{{ $category->slug }}"
+                                                    data-description="{{ $category->description }}"
+                                                    data-active="{{ $category->is_active ? '1' : '0' }}"
+                                                    onclick="editCategory(this)">Edit</button>
+                                                <form method="POST"
+                                                    action="{{ route('admin.master.categories.destroy', $category) }}"
+                                                    onsubmit="return confirm('Hapus kategori ini? Kategori yang masih memiliki produk tidak dapat dihapus.')">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <input type="hidden" name="return_to" value="products">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">Hapus</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted p-3">Belum ada kategori.</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
             </div>
             <div class="col-lg-4">
                 <div class="box mb-3">
@@ -564,11 +678,49 @@
                 </div>
             </div>
         </div>
+        <div class="modal fade" id="categoryFormModal" tabindex="-1" aria-labelledby="categoryFormTitle" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content rounded-4">
+                    <form id="categoryForm" method="POST" action="{{ route('admin.master.categories.store') }}">
+                        @csrf
+                        <input type="hidden" name="_method" id="categoryMethod" value="POST">
+                        <input type="hidden" name="return_to" value="products">
+                        <input type="hidden" name="is_active" value="0">
+                        <div class="modal-header">
+                            <h2 class="modal-title" id="categoryFormTitle">Tambah Kategori</h2>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                        </div>
+                        <div class="modal-body">
+                            <label for="categoryName" class="d-block mb-2">Nama kategori
+                                <input id="categoryName" name="name" value="{{ old('name') }}" class="form-control" required>
+                            </label>
+                            <label for="categorySlug" class="d-block mb-2">Slug (opsional)
+                                <input id="categorySlug" name="slug" value="{{ old('slug') }}" class="form-control">
+                            </label>
+                            <label for="categoryDescription" class="d-block mb-2">Deskripsi
+                                <textarea id="categoryDescription" name="description" class="form-control" rows="3">{{ old('description') }}</textarea>
+                            </label>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="categoryActive" name="is_active" value="1" checked>
+                                <label class="form-check-label" for="categoryActive">Kategori aktif</label>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Batal</button>
+                            <button type="submit" class="btn-main" id="categorySubmitBtn">Simpan Kategori</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
     </main>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         const storeUrl = @json(route('admin.products.store'));
         const updateUrlTpl = @json(route('admin.products.update', '__ID__'));
+        const categoryStoreUrl = @json(route('admin.master.categories.store'));
+        const categoryUpdateUrlTpl = @json(route('admin.master.categories.update', '__ID__'));
+        const categoryFormModal = new bootstrap.Modal(document.getElementById('categoryFormModal'));
 
         function editProduct(p) {
             document.getElementById('productFormTitle').textContent = 'Edit Produk';
@@ -594,6 +746,33 @@
             document.getElementById('productSubmitBtn').textContent = 'Simpan Produk';
             document.getElementById('productCancelBtn').classList.add('d-none');
         }
+
+        function createCategory() {
+            document.getElementById('categoryFormTitle').textContent = 'Tambah Kategori';
+            document.getElementById('categoryForm').action = categoryStoreUrl;
+            document.getElementById('categoryMethod').value = 'POST';
+            document.getElementById('categoryForm').reset();
+            document.getElementById('categoryActive').checked = true;
+            document.getElementById('categorySubmitBtn').textContent = 'Simpan Kategori';
+            categoryFormModal.show();
+        }
+
+        function editCategory(button) {
+            const category = button.dataset;
+            document.getElementById('categoryFormTitle').textContent = 'Edit Kategori';
+            document.getElementById('categoryForm').action = categoryUpdateUrlTpl.replace('__ID__', category.id);
+            document.getElementById('categoryMethod').value = 'PUT';
+            document.getElementById('categoryName').value = category.name;
+            document.getElementById('categorySlug').value = category.slug;
+            document.getElementById('categoryDescription').value = category.description || '';
+            document.getElementById('categoryActive').checked = category.active === '1';
+            document.getElementById('categorySubmitBtn').textContent = 'Perbarui Kategori';
+            categoryFormModal.show();
+        }
+
+        @if ($errors->any() && old('return_to') === 'products')
+            categoryFormModal.show();
+        @endif
     </script>
 </body>
 </html>

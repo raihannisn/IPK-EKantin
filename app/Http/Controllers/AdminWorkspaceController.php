@@ -146,7 +146,10 @@ class AdminWorkspaceController extends Controller
 
         return view('admin.produk', [
             'products' => $products,
-            'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
+            'categories' => Category::query()
+                ->withCount('products')
+                ->orderBy('name')
+                ->get(['id', 'name', 'slug', 'description', 'is_active']),
         ]);
     }
 
