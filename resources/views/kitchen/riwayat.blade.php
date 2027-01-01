@@ -333,103 +333,101 @@
 <body>
     @php
         $orders = $orders ?? collect();
+        $categories = $categories ?? collect();
         $kitchenSummary = $kitchenSummary ?? [];
         $paymentBreakdown = $paymentBreakdown ?? collect();
-        $totalRevenue = $totalRevenue ?? null;
+        $totalRevenue = $totalRevenue ?? 'Rp0';
+        $roleName = auth()->user()?->role?->name ?? 'Petugas Dapur';
     @endphp
     <header class="top">
-        <a class="logo" href="{{ url('/kitchen/antrean') }}"><img src="{{ asset('assets/logos/logo-ipk.png') }}"
+        <a class="logo" href="{{ route('kitchen.queue') }}"><img src="{{ asset('assets/logos/logo-ipk.png') }}"
                 alt="IPK" onerror="this.replaceWith('IPK')"><small>Info Perut<br>Kenyang Kamu!</small></a>
-        <nav class="d-none d-lg-flex"><a class="" href="{{ url('/kitchen/antrean') }}">Antrean</a><a
-                class="" href="{{ url('/kitchen/detail') }}">Pesanan Masuk</a><a class="on"
-                href="{{ url('/kitchen/riwayat') }}">Riwayat Pesanan</a></nav>
+        <nav class="d-none d-lg-flex">
+            <a href="{{ route('kitchen.queue') }}">Antrean</a>
+            <a href="{{ route('kitchen.detail') }}">Detail Pesanan</a>
+            <a class="on" href="{{ route('kitchen.history') }}">Riwayat Pesanan</a>
+        </nav>
         <button class="user" data-bs-toggle="offcanvas" data-bs-target="#side" aria-label="Buka menu"><b>☰</b><span
-                class="d-none d-sm-block">{{ auth()->user()?->name ?? 'Nama akun belum tersedia' }}<small>{{ auth()->user()?->role ?? 'Peran belum tersedia' }}</small></span><i></i></button>
+                class="d-none d-sm-block">{{ auth()->user()?->name ?? 'Nama akun' }}<small>{{ $roleName }}</small></span><i></i></button>
     </header>
     <aside class="offcanvas offcanvas-end" id="side" tabindex="-1">
         <div class="offcanvas-body d-flex flex-column text-center">
             <button class="btn-close ms-auto" data-bs-dismiss="offcanvas" aria-label="Tutup"></button>
             <div class="avatar"></div>
-            <b>{{ auth()->user()?->name ?? 'Nama akun belum tersedia' }}</b><small>{{ auth()->user()?->role ?? 'Peran belum tersedia' }}</small>
-            <nav class="side"><a class="" href="{{ url('/kitchen/antrean') }}">Antrean<span>›</span></a><a
-                    class="" href="{{ url('/kitchen/detail') }}">Pesanan Masuk<span>›</span></a><a class="on"
-                    href="{{ url('/kitchen/riwayat') }}">Riwayat Pesanan<span>›</span></a></nav>
-            <button class="btn btn-light text-danger rounded-pill mt-auto">Keluar</button><small class="mt-2">IPK ·
-                Info Perut Kenyang · v1.0</small>
+            <b>{{ auth()->user()?->name ?? 'Nama akun' }}</b><small>{{ $roleName }}</small>
+            <nav class="side">
+                <a href="{{ route('kitchen.queue') }}">Antrean<span>›</span></a>
+                <a href="{{ route('kitchen.detail') }}">Detail Pesanan<span>›</span></a>
+                <a class="on" href="{{ route('kitchen.history') }}">Riwayat Pesanan<span>›</span></a>
+            </nav>
+            <form method="POST" action="{{ route('logout') }}" class="mt-auto">
+                @csrf
+                <button type="submit" class="btn btn-light text-danger rounded-pill w-100">Keluar</button>
+            </form>
+            <small class="mt-2">IPK · Info Perut Kenyang · v1.0</small>
         </div>
     </aside>
     <main class="container-xl py-4">
         <div class="row g-4">
             <div class="col-lg-8">
                 <h1>Riwayat Pesanan</h1>
-                <p class="muted">Pesanan yang sudah selesai di Kantin Pusat.</p>
+                <p class="muted">Pesanan yang sudah selesai diproses dapur.</p>
                 <ul class="history">
                     @forelse ($orders as $order)
                         <li>
-                            <div><b>{{ data_get($order, 'code', 'Kode pesanan tidak tersedia') }}</b>
-                                <small>{{ data_get($order, 'items_summary', 'Rincian item tidak tersedia') }}</small>
+                            <div><b>{{ data_get($order, 'code') }}</b>
+                                <small>{{ data_get($order, 'items_summary') }}</small>
                             </div>
-                            <span
-                                class="ms-auto muted">{{ data_get($order, 'completed_at_formatted', 'Waktu tidak tersedia') }}</span>
-                            <b>{{ data_get($order, 'preparation_duration', 'Durasi belum tersedia') }}</b>
-                            <span
-                                class="pill done">{{ data_get($order, 'status_label', 'Status tidak tersedia') }}</span>
+                            <span class="ms-auto muted">{{ data_get($order, 'completed_at_formatted') }}</span>
+                            <b>{{ data_get($order, 'preparation_duration') }}</b>
+                            <span class="pill done">{{ data_get($order, 'status_label') }}</span>
                         </li>
                     @empty
-                        <li>
-                            <div class="muted text-center p-3">Belum ada riwayat pesanan.</div>
-                        </li>
+                        <li><div class="muted text-center p-3 w-100">Belum ada riwayat pesanan selesai.</div></li>
                     @endforelse
                 </ul>
-                <p id="empty" class="muted text-center" hidden>Tidak ada pesanan yang cocok. Coba ganti filter.</p>
                 @if (method_exists($orders, 'links'))
-                    {{ $orders->withQueryString()->links() }}
+                    <div class="mt-3">{{ $orders->withQueryString()->links() }}</div>
                 @endif
             </div>
             <div class="col-lg-4">
-                <div class="d-flex flex-wrap gap-2 mb-3"><button class="btn-main">Ekspor Laporan</button><select
-                        id="fm" class="form-select w-auto rounded-pill" aria-label="Semua metode">
+                <form method="GET" action="{{ route('kitchen.history') }}" class="d-flex flex-wrap gap-2 mb-3">
+                    <select name="method" class="form-select w-auto rounded-pill" aria-label="Semua metode" onchange="this.form.submit()">
                         <option value="">Semua metode</option>
-                        <option>QRIS</option>
-                        <option>Tunai</option>
-                    </select><select id="fk" class="form-select w-auto rounded-pill" aria-label="Semua kategori">
+                        <option value="qris" @selected(request('method') === 'qris')>QRIS</option>
+                        <option value="cash" @selected(request('method') === 'cash')>Tunai</option>
+                    </select>
+                    <select name="category_id" class="form-select w-auto rounded-pill" aria-label="Semua kategori" onchange="this.form.submit()">
                         <option value="">Semua kategori</option>
-                        <option>Makanan</option>
-                        <option>Minuman</option>
-                        <option>Cemilan</option>
-                    </select></div>
+                        @foreach ($categories as $cat)
+                            <option value="{{ $cat->id }}" @selected((int) request('category_id') === $cat->id)>{{ $cat->name }}</option>
+                        @endforeach
+                    </select>
+                </form>
                 <div class="box mb-3">
                     <h2>Ringkasan Hari Ini</h2>
-                    <div class="kv"><span>Pesanan
-                            selesai</span><b>{{ data_get($kitchenSummary, 'completed_count', 'Belum tersedia') }}</b>
-                    </div>
-                    <div class="kv"><span>Rata-rata
-                            proses</span><b>{{ data_get($kitchenSummary, 'average_duration', 'Belum tersedia') }}</b>
-                    </div>
-                    <div class="kv">
-                        <span>Tercepat</span><b>{{ data_get($kitchenSummary, 'fastest_duration', 'Belum tersedia') }}</b>
-                    </div>
+                    <div class="kv"><span>Pesanan selesai</span><b>{{ data_get($kitchenSummary, 'completed_count', 0) }}</b></div>
+                    <div class="kv"><span>Rata-rata proses</span><b>{{ data_get($kitchenSummary, 'average_duration', '-') }}</b></div>
+                    <div class="kv"><span>Tercepat</span><b>{{ data_get($kitchenSummary, 'fastest_duration', '-') }}</b></div>
                 </div>
                 <div class="box mb-3">
-                    <h2>Metode pembayaran</h2>
+                    <h2>Metode pembayaran hari ini</h2>
                     @forelse ($paymentBreakdown as $payment)
                         <div class="kv">
                             <b>{{ data_get($payment, 'method_label') }}</b><span>{{ data_get($payment, 'percentage') }}%</span>
                         </div>
                     @empty
-                        <p class="muted mb-0">Data metode pembayaran belum tersedia.</p>
+                        <p class="muted mb-0">Belum ada pembayaran hari ini.</p>
                     @endforelse
                 </div>
                 <div class="box">
-                    <div class="d-flex justify-content-between">
-                        <h2>Total Pendapatan</h2>
-                    </div><strong>{{ $totalRevenue ?? 'Belum tersedia' }}</strong>
+                    <h2>Pendapatan Hari Ini</h2>
+                    <strong>{{ $totalRevenue }}</strong>
                 </div>
             </div>
         </div>
     </main>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script></script>
 </body>
 
 </html>

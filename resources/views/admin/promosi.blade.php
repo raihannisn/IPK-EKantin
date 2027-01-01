@@ -495,518 +495,224 @@
 
 <body>
     @php
-        $hasPromotionData = isset($promotions);
         $promotions = $promotions ?? collect();
-        $canteens = $canteens ?? collect();
-        $categories = $categories ?? collect();
+        $roleName = auth()->user()?->role?->name ?? 'Admin';
     @endphp
     <header class="top">
-        <a class="logo" href="{{ url('/admin/dashboard') }}"><img src="{{ asset('assets/logos/logo-ipk.png') }}"
+        <a class="logo" href="{{ route('admin.dashboard') }}"><img src="{{ asset('assets/logos/logo-ipk.png') }}"
                 alt="IPK" onerror="this.replaceWith('IPK')"><small>Info Perut<br>Kenyang Kamu!</small></a>
-        <nav class="d-none d-lg-flex"><a class="" href="{{ url('/admin/dashboard') }}">Dashboard</a><a
-                class="" href="{{ url('/admin/analisis') }}">Analisis</a><a class=""
-                href="{{ url('/admin/produk') }}">Produk</a><a class=""
-                href="{{ url('/admin/pengguna') }}">Pengguna</a><a class="on"
-                href="{{ url('/admin/promosi') }}">Promosi</a><a class=""
-                href="{{ url('/admin/riwayat') }}">Riwayat</a></nav>
+        <nav class="d-none d-lg-flex">
+            <a href="{{ route('admin.dashboard') }}">Dashboard</a>
+            <a href="{{ route('admin.analytics') }}">Analisis</a>
+            <a href="{{ route('admin.products.index') }}">Produk</a>
+            <a href="{{ route('admin.users.index') }}">Pengguna</a>
+            <a class="on" href="{{ route('admin.promotions.index') }}">Promosi</a>
+            <a href="{{ route('admin.history') }}">Riwayat</a>
+        </nav>
         <button class="user" data-bs-toggle="offcanvas" data-bs-target="#side" aria-label="Buka menu"><b>☰</b><span
-                class="d-none d-sm-block">{{ auth()->user()?->name ?? 'Nama akun belum tersedia' }}<small>{{ auth()->user()?->role ?? 'Peran belum tersedia' }}</small></span><i></i></button>
+                class="d-none d-sm-block">{{ auth()->user()?->name ?? 'Admin' }}<small>{{ $roleName }}</small></span><i></i></button>
     </header>
     <aside class="offcanvas offcanvas-end" id="side" tabindex="-1">
         <div class="offcanvas-body d-flex flex-column text-center">
             <button class="btn-close ms-auto" data-bs-dismiss="offcanvas" aria-label="Tutup"></button>
             <div class="avatar"></div>
-            <b>{{ auth()->user()?->name ?? 'Nama akun belum tersedia' }}</b><small>{{ auth()->user()?->role ?? 'Peran belum tersedia' }}</small>
-            <nav class="side"><a class="" href="{{ url('/admin/dashboard') }}">Dashboard<span>›</span></a><a
-                    class="" href="{{ url('/admin/analisis') }}">Analisis<span>›</span></a><a class=""
-                    href="{{ url('/admin/produk') }}">Produk<span>›</span></a><a class=""
-                    href="{{ url('/admin/pengguna') }}">Pengguna<span>›</span></a><a class="on"
-                    href="{{ url('/admin/promosi') }}">Promosi<span>›</span></a><a class=""
-                    href="{{ url('/admin/riwayat') }}">Riwayat<span>›</span></a></nav>
-            <button class="btn btn-light text-danger rounded-pill mt-auto">Keluar</button><small class="mt-2">IPK ·
-                Info Perut Kenyang · v1.0</small>
+            <b>{{ auth()->user()?->name ?? 'Admin' }}</b><small>{{ $roleName }}</small>
+            <nav class="side">
+                <a href="{{ route('admin.dashboard') }}">Dashboard<span>›</span></a>
+                <a href="{{ route('admin.analytics') }}">Analisis<span>›</span></a>
+                <a href="{{ route('admin.products.index') }}">Produk<span>›</span></a>
+                <a href="{{ route('admin.users.index') }}">Pengguna<span>›</span></a>
+                <a class="on" href="{{ route('admin.promotions.index') }}">Promosi<span>›</span></a>
+                <a href="{{ route('admin.history') }}">Riwayat<span>›</span></a>
+            </nav>
+            <form method="POST" action="{{ route('logout') }}" class="mt-auto">
+                @csrf
+                <button type="submit" class="btn btn-light text-danger rounded-pill w-100">Keluar</button>
+            </form>
+            <small class="mt-2">IPK · Info Perut Kenyang · v1.0</small>
         </div>
     </aside>
 
     <main class="container-xl py-4">
+        @if (session('success'))
+            <div class="alert alert-success rounded-4 py-2 px-3">{{ session('success') }}</div>
+        @endif
+        @if ($errors->any())
+            <div class="alert alert-danger rounded-4 py-2 px-3">{{ $errors->first() }}</div>
+        @endif
+
         <div class="row g-4">
             <div class="col-lg-8">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                    <h1 id="title" class="m-0">Daftar Promosi</h1>
-                    <div class="d-flex flex-wrap gap-2"><button class="btn btn-light rounded-pill" id="ekspor"
-                            type="button">Ekspor</button><button class="btn-main" id="add" type="button">Tambah
-                            Promosi</button></div>
+                    <h1 class="m-0">Daftar Promosi</h1>
+                    <a href="{{ route('admin.master.csv.promotions.export') }}" class="btn btn-light rounded-pill btn-sm">Ekspor CSV</a>
                 </div>
-                <p class="muted" id="subtitle" hidden></p>
-                <div class="d-flex gap-2 mb-3"><button class="chip on" id="tabList">Daftar Promosi</button><button
-                        class="chip" id="tabEdit">Update Promosi</button></div>
 
-                <section id="vList">
-                    <div class="d-flex flex-wrap align-items-center gap-2 mb-3" id="kantin"></div>
-                    <div class="row g-2 mb-3">
-                        <div class="col-12 col-md-5"><input id="q" type="search"
-                                class="form-control rounded-pill" placeholder="Cari promosi atau kode"
-                                aria-label="Cari"></div>
-                        <div class="col-4 col-md"><select id="fk" class="form-select rounded-pill"
-                                aria-label="Kategori">
-                                <option value="">Kategori: Semua</option>
-                                @foreach ($categories as $category)
-                                    <option>{{ data_get($category, 'name') }}</option>
-                                @endforeach
-                            </select></div>
-                        <div class="col-4 col-md"><select id="fs" class="form-select rounded-pill"
-                                aria-label="Status">
-                                <option value="">Status: Semua</option>
-                                <option>Aktif</option>
-                                <option>Terjadwal</option>
-                                <option>Berakhir</option>
-                                <option>Nonaktif</option>
-                            </select></div>
-                        <div class="col-4 col-md"><select id="sort" class="form-select rounded-pill"
-                                aria-label="Urutkan">
-                                <option value="new">Terbaru</option>
-                                <option value="name">Nama A-Z</option>
-                                <option value="end">Segera berakhir</option>
-                            </select></div>
+                <div class="row g-2 mb-3">
+                    <div class="col-md-6">
+                        <input id="q" type="search" class="form-control rounded-pill" placeholder="Cari nama atau kode promo">
                     </div>
-                    <div class="d-flex justify-content-between align-items-center mb-2"><span
-                            class="muted info"></span></div>
-                    <div id="list"></div>
-                    <div class="box text-center" id="empty" hidden>
-                        <h2>{{ $hasPromotionData ? 'Promosi tidak ditemukan' : 'Data promosi belum tersedia' }}</h2>
-                        <p class="muted">
-                            {{ $hasPromotionData ? 'Ubah kata kunci atau filter.' : 'Daftar akan tampil setelah backend mengirimkan data.' }}
-                        </p><button class="btn btn-light rounded-pill" id="reset">Hapus filter</button>
+                    <div class="col-md-3">
+                        <select id="fs" class="form-select rounded-pill" aria-label="Status">
+                            <option value="">Status: Semua</option>
+                            <option value="Aktif">Aktif</option>
+                            <option value="Terjadwal">Terjadwal</option>
+                            <option value="Berakhir">Berakhir</option>
+                            <option value="Nonaktif">Nonaktif</option>
+                        </select>
                     </div>
-                    <div class="d-flex flex-wrap justify-content-between mt-3"><span class="muted info"></span>
-                        <ul class="pagination pagination-sm" id="pages"></ul>
+                    <div class="col-md-3">
+                        <select id="sort" class="form-select rounded-pill" aria-label="Urutkan">
+                            <option value="new">Terbaru</option>
+                            <option value="name">Nama A-Z</option>
+                            <option value="end">Segera berakhir</option>
+                        </select>
                     </div>
-                </section>
+                </div>
 
-                <section id="vEdit" hidden>
-                    <div class="box mb-3">
-                        <h2>Informasi, Nilai Diskon, dan Gambar</h2>
-                        <div id="slotEdit"></div>
-                    </div>
-                    <div class="box mb-3" id="adj">
-                        <h2>Penyesuaian kuota · kuota sekarang <span id="now"></span></h2>
-                        <div class="d-flex flex-wrap gap-2 mb-2"><button class="chip on"
-                                data-m="add">Tambah</button><button class="chip"
-                                data-m="sub">Kurangi</button><button class="chip" data-m="set">Atur
-                                ulang</button></div>
-                        <label class="d-block">Jumlah kuota<input type="number" min="0" class="form-control"
-                                id="amount"></label><em id="result"></em>
-                    </div>
-                </section>
+                <div id="promoList"></div>
+                <div class="box text-center" id="promoEmpty" hidden>
+                    <h2>Promosi tidak ditemukan</h2>
+                    <p class="muted mb-0">Belum ada promosi yang cocok dengan filter.</p>
+                </div>
             </div>
 
             <div class="col-lg-4">
-                <div class="box" id="sideAdd">
-                    <h2>Tambah Promosi</h2>
-                    <div id="slotSide">
-                        <form id="F" method="POST" action="{{ url('/admin/promosi') }}"
-                            enctype="multipart/form-data">
-                            @csrf
-                            <input type="hidden" name="_method" id="method" value="POST">
-                            <input type="hidden" name="promotion_id" id="promotionId">
-                            <label class="d-block mb-2">Nama promosi<input name="nama" class="form-control"
-                                    required></label>
-                            <div class="row g-2 mb-2"><label class="col-6">Kantin<select name="kantin"
-                                        class="form-select" required>
-                                        <option value="">Pilih kantin</option>
-                                        @foreach ($canteens as $canteen)
-                                            <option>{{ data_get($canteen, 'name') }}</option>
-                                        @endforeach
-                                    </select></label>
-                                <label class="col-6">Kategori<select name="kategori" class="form-select" required>
-                                        <option value="">Pilih kategori</option>
-                                        @foreach ($categories as $category)
-                                            <option>{{ data_get($category, 'name') }}</option>
-                                        @endforeach
-                                    </select></label>
-                            </div>
-                            <label class="d-block mb-2">Deskripsi
-                                <textarea name="deskripsi" class="form-control" rows="2"></textarea>
+                <div class="box">
+                    <h2 id="promoFormTitle">Tambah Promosi</h2>
+                    <form id="promoForm" method="POST" action="{{ route('admin.promotions.store') }}">
+                        @csrf
+                        <input type="hidden" name="_method" id="promoMethod" value="POST">
+                        <label class="d-block mb-2">Kode promo
+                            <input id="promoCode" name="code" value="{{ old('code') }}" class="form-control text-uppercase" placeholder="HEMAT10" required>
+                        </label>
+                        <label class="d-block mb-2">Nama promosi
+                            <input id="promoName" name="name" value="{{ old('name') }}" class="form-control" required>
+                        </label>
+                        <label class="d-block mb-2">Deskripsi
+                            <textarea id="promoDesc" name="description" class="form-control" rows="2">{{ old('description') }}</textarea>
+                        </label>
+                        <div class="row g-2 mb-2">
+                            <label class="col-6">Jenis diskon
+                                <select id="promoType" name="discount_type" class="form-select">
+                                    <option value="percentage">Persen (%)</option>
+                                    <option value="fixed">Potongan (Rp)</option>
+                                </select>
                             </label>
-                            <div class="row g-2 mb-2"><label class="col-6">Jenis diskon<select name="jenis"
-                                        class="form-select">
-                                        <option value="persen">Persen (%)</option>
-                                        <option value="rp">Potongan (Rp)</option>
-                                    </select></label>
-                                <label class="col-6">Besar diskon<input name="nilai" type="number"
-                                        min="1" class="form-control" required></label>
-                                <label class="col-6">Harga normal (Rp)<input name="harga" type="number"
-                                        min="1" class="form-control" required></label>
-                                <label class="col-6">Kuota promosi<input name="kuota" type="number"
-                                        min="0" class="form-control" required></label>
-                                <label class="col-6">Mulai<input name="mulai" type="date" class="form-control"
-                                        required></label>
-                                <label class="col-6">Selesai<input name="selesai" type="date"
-                                        class="form-control" required></label>
-                            </div>
-                            <label class="d-block mb-2">Gambar (JPG/PNG, maks 2 MB)<input id="file"
-                                    type="file" accept="image/png,image/jpeg" class="form-control"></label>
-                            <div id="imgBox" hidden><img id="pv" class="img-fluid rounded-3 mb-1"
-                                    alt="Pratinjau banner"><button type="button" class="btn btn-sm text-danger"
-                                    id="noImg">Hapus gambar</button></div>
-                            <button class="act" id="save" type="submit">Simpan Promosi</button>
-                            <button type="button" class="btn btn-light rounded-pill w-100 mt-2"
-                                id="cancel">Batal</button>
-                        </form>
-                    </div>
-                </div>
-
-                <div id="sideEdit" hidden>
-                    <div class="box mb-3">
-                        <h2>Perubahan Belum Disimpan</h2>
-                        <div id="changes"></div>
-                    </div>
-                    <div class="box mb-3">
-                        <h2>Pratinjau di Web Pembeli</h2>
-                        <div class="order" id="preview"></div>
-                    </div>
-                    <div class="box">
-                        <h2>Riwayat Update</h2>
-                        <div id="log"></div>
-                    </div>
+                            <label class="col-6">Nilai diskon
+                                <input id="promoValue" name="discount_value" type="number" min="1" value="{{ old('discount_value') }}" class="form-control" required>
+                            </label>
+                            <label class="col-6">Min. belanja (Rp)
+                                <input id="promoMin" name="min_order_amount" type="number" min="0" value="{{ old('min_order_amount', 0) }}" class="form-control">
+                            </label>
+                            <label class="col-6">Maks. diskon (Rp)
+                                <input id="promoMax" name="max_discount" type="number" min="0" value="{{ old('max_discount') }}" class="form-control" placeholder="Opsional">
+                            </label>
+                            <label class="col-6">Mulai
+                                <input id="promoStart" name="start_date" type="date" value="{{ old('start_date', now()->format('Y-m-d')) }}" class="form-control" required>
+                            </label>
+                            <label class="col-6">Selesai
+                                <input id="promoEnd" name="end_date" type="date" value="{{ old('end_date', now()->addDays(14)->format('Y-m-d')) }}" class="form-control" required>
+                            </label>
+                        </div>
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" id="promoActive" name="is_active" value="1" checked>
+                            <label class="form-check-label" for="promoActive">Promosi aktif</label>
+                        </div>
+                        <button class="act" id="promoSubmitBtn" type="submit">Simpan Promosi</button>
+                        <button type="button" id="promoCancelBtn" class="btn btn-light rounded-pill w-100 mt-2 d-none" onclick="resetPromoForm()">Batal Edit</button>
+                    </form>
                 </div>
             </div>
         </div>
     </main>
 
-    <div class="modal fade" id="mForm" tabindex="-1">
-        <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h2 class="modal-title m-0" id="mTitle"></h2><button class="btn-close"
-                        data-bs-dismiss="modal" aria-label="Tutup"></button>
-                </div>
-                <div class="modal-body" id="slotModal"></div>
-            </div>
-        </div>
-    </div>
-    <div class="modal fade" id="mDetail" tabindex="-1">
-        <div class="modal-dialog modal-dialog-scrollable">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h2 class="modal-title m-0">Detail Promosi</h2><button class="btn-close" data-bs-dismiss="modal"
-                        aria-label="Tutup"></button>
-                </div>
-                <div class="modal-body" id="detail"></div>
-            </div>
-        </div>
-    </div>
-    <div class="toast-container position-fixed top-0 end-0 p-3">
-        <div class="toast" id="toast" role="status">
-            <div class="toast-body" id="msg"></div>
-        </div>
-    </div>
+    <form id="promoDeleteForm" method="POST" class="d-none">
+        @csrf
+        @method('DELETE')
+    </form>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        const $ = id => document.getElementById(id),
-            F = $('F'),
-            E = F.elements,
-            PER = 5;
-        const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-        const day = n => {
-            const d = new Date();
-            d.setDate(d.getDate() + n);
-            return d.toLocaleDateString('sv')
-        };
-        const rp = n => 'Rp' + Math.round(n).toLocaleString('id-ID');
-        const tgl = s => new Date(s + 'T00:00').toLocaleDateString('id-ID', {
-            day: 'numeric',
-            month: 'short',
-            year: 'numeric'
-        });
+        const promotions = @json($promotions);
+        const storeUrl = @json(route('admin.promotions.store'));
+        const updateUrlTpl = @json(route('admin.promotions.update', '__ID__'));
+        const deleteUrlTpl = @json(route('admin.promotions.destroy', '__ID__'));
+        const todayStr = new Date().toLocaleDateString('sv');
+        const rp = n => 'Rp' + Math.round(Number(n || 0)).toLocaleString('id-ID');
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
-        let data = @json($promotions),
-            hasPromotionData = @json($hasPromotionData),
-            page = 1,
-            kantin = '',
-            view = 'list',
-            editId = null,
-            curId = data[0]?.id ?? null,
-            img = '',
-            mode = 'add';
-        const modal = n => bootstrap.Modal.getOrCreateInstance($(n));
-        const find = id => data.find(p => p.id === id),
-            code = p => p.kode ?? p.code ?? 'Kode belum tersedia';
-        const disc = p => p.jenis == 'persen' ? p.nilai + '%' : rp(p.nilai);
-        const final = p => Math.max(0, p.jenis == 'persen' ? p.harga * (1 - p.nilai / 100) : p.harga - p.nilai);
-        const status = p => !p.on ? 'Nonaktif' : p.selesai < day(0) ? 'Berakhir' : p.mulai > day(0) ? 'Terjadwal' : 'Aktif';
-        const statusClass = {
-            Aktif: 'ok',
-            Terjadwal: 'wait',
-            Berakhir: 'no',
-            Nonaktif: 'done'
-        };
-        const stPill = p => `<span class="pill ${statusClass[status(p)]}">${status(p)}</span>`;
-        const stock = p => p.kuota == 0 ? '<span class="pill no">Stok Habis</span>' : p.kuota <= 5 ?
-            '<span class="pill wait">Stok Menipis</span>' : '<span class="pill ok">Stok Terpenuhi</span>';
-        const thumb = (src, cls) => src ? `<img src="${src}" class="${cls}" alt="">` : `<div class="${cls}"></div>`;
+        const promoStatus = p => !p.is_active ? 'Nonaktif' : p.end_date < todayStr ? 'Berakhir' : p.start_date > todayStr ? 'Terjadwal' : 'Aktif';
+        const statusClass = { Aktif: 'ok', Terjadwal: 'wait', Berakhir: 'no', Nonaktif: 'done' };
 
-        function toast(text, ok = true) {
-            $('msg').textContent = (ok ? '✅ ' : '⚠️ ') + text;
-            bootstrap.Toast.getOrCreateInstance($('toast')).show()
+        function renderPromos() {
+            const q = document.getElementById('q').value.toLowerCase().trim();
+            const fs = document.getElementById('fs').value;
+            const sort = document.getElementById('sort').value;
+
+            const rows = promotions
+                .filter(p => (!fs || promoStatus(p) === fs) && (p.name + ' ' + p.code).toLowerCase().includes(q))
+                .sort((a, b) => sort === 'name' ? a.name.localeCompare(b.name) : sort === 'end' ? a.end_date.localeCompare(b.end_date) : b.id - a.id);
+
+            document.getElementById('promoEmpty').hidden = rows.length > 0;
+            document.getElementById('promoList').innerHTML = rows.map(p => {
+                const st = promoStatus(p);
+                const disc = p.discount_type === 'percentage' ? p.discount_value + '%' : rp(p.discount_value);
+                return `<article class="promo">
+                    <div class="info-p">
+                        <b>${esc(p.name)}</b>
+                        <small>Kode: <b>${esc(p.code)}</b> · Diskon ${disc} · Min. ${rp(p.min_order_amount)}<br>${esc(p.start_date)} – ${esc(p.end_date)} · Dipakai ${p.orders_count}x</small>
+                    </div>
+                    <div class="meta">
+                        <span class="pill ${statusClass[st]}">${st}</span>
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" onclick="editPromo(${p.id})">Edit</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" onclick="deletePromo(${p.id})">Hapus</button>
+                    </div>
+                </article>`;
+            }).join('');
         }
 
-        function filtered() {
-            const q = $('q').value.toLowerCase().trim();
-            const r = data.filter(p => (!kantin || p.kantin == kantin) && (!$('fk').value || p.kategori == $('fk').value) &&
-                (!$('fs').value || status(p) == $('fs').value) && (p.nama + ' ' + code(p)).toLowerCase().includes(q));
-            return r.sort((a, b) => $('sort').value == 'name' ? a.nama.localeCompare(b.nama) : $('sort').value == 'end' ? a
-                .selesai.localeCompare(b.selesai) : b.id - a.id)
-        }
-
-        function render() {
-            const r = filtered(),
-                max = Math.max(1, Math.ceil(r.length / PER));
-            page = Math.min(page, max);
-            const rows = r.slice((page - 1) * PER, page * PER);
-            const canteens = [...new Set(data.map(p => p.kantin).filter(Boolean))];
-            $('kantin').innerHTML = '<span class="muted">Kantin</span>' + ['', ...canteens].map(k =>
-                `<button class="chip ${k==kantin?'on':''}" data-k="${k}">${k||'Semua Kantin'}</button>`
-            ).join('');
-            $('list').innerHTML = rows.map(p =>
-                `<article class="promo" data-id="${p.id}">
-  ${thumb(p.img,'thumb')}
-  <div class="info-p"><b>${esc(p.nama)}</b><small>Diskon ${disc(p)} · ${code(p)}<br>${tgl(p.mulai)} – ${tgl(p.selesai)}</small></div>
-  <div class="meta"><span class="pill done">${p.kantin}</span><b>${rp(final(p))}</b><span>${p.kuota}</span>${stock(p)}${stPill(p)}
-   <button class="btn btn-sm btn-outline-secondary rounded-pill" data-a="detail" type="button">Detail</button><button class="btn btn-sm btn-outline-secondary rounded-pill" data-a="edit" type="button">Edit</button></div></article>`
-            ).join('');
-            $('empty').hidden = r.length > 0;
-            if (!r.length) {
-                $('empty').querySelector('h2').textContent = hasPromotionData ?
-                    'Promosi tidak ditemukan' :
-                    'Data promosi belum tersedia';
-                $('empty').querySelector('p').textContent = hasPromotionData ?
-                    'Ubah kata kunci atau filter.' :
-                    'Daftar akan tampil setelah backend mengirimkan data.';
-            }
-            document.querySelectorAll('.info').forEach(e => e.textContent = r.length ?
-                `Menampilkan ${(page-1)*PER+1}-${(page-1)*PER+rows.length} dari ${r.length} promosi` : '');
-            const li = (n, t, off, on) =>
-                `<li class="page-item ${off?'disabled':''} ${on?'active':''}"><button class="page-link" data-p="${n}">${t}</button></li>`;
-            $('pages').innerHTML = r.length ? li(page - 1, '‹', page == 1) + Array.from({
-                length: max
-            }, (_, i) => li(i + 1, i + 1, false, page == i + 1)).join('') + li(page + 1, '›', page == max) : '';
-        }
-
-        function setImg(src) {
-            img = src;
-            $('pv').src = src;
-            $('imgBox').hidden = !src;
-        }
-
-        function fill(p) {
-            editId = p ? p.id : null;
-            F.reset();
-            F.classList.remove('was-validated');
-            $('method').value = p ? 'PUT' : 'POST';
-            $('promotionId').value = p ? p.id : '';
-            ['nama', 'kantin', 'kategori', 'deskripsi', 'jenis', 'nilai', 'harga', 'kuota', 'mulai', 'selesai'].forEach(k =>
-                E[k].value = p ? p[k] : k == 'jenis' ? 'persen' : '');
-            setImg(p ? p.img : '');
-            $('save').textContent = p ? 'Simpan dan Perbarui Promosi' : 'Simpan Promosi';
-        }
-        const read = () => {
-            const o = Object.fromEntries(new FormData(F));
-            ['nilai', 'harga', 'kuota'].forEach(k => o[k] = +o[k]);
-            o.img = img;
-            return o
-        };
-
-        // Satu form dipakai di panel samping, modal, dan tab Update
-        function place() {
-            const p = view == 'edit' ? find(curId) : null;
-            $(view == 'edit' ? 'slotEdit' : 'slotSide').append(F);
-            fill(p)
-        }
-
-        function show(v) {
-            if (v == 'edit' && !find(curId)) {
-                if (!data.length) {
-                    toast('Belum ada promosi untuk diubah', false);
-                    v = 'list'
-                } else curId = data[0].id
-            }
-            view = v;
-            const ed = v == 'edit';
-            $('vList').hidden = $('sideAdd').hidden = ed;
-            $('vEdit').hidden = $('sideEdit').hidden = !ed;
-            $('subtitle').hidden = !ed;
-            $('tabList').classList.toggle('on', !ed);
-            $('tabEdit').classList.toggle('on', ed);
-            $('title').textContent = ed ? 'Update Promosi' : 'Daftar Promosi';
-            place();
-            if (ed) {
-                $('amount').value = '';
-                $('result').textContent = '';
-                side()
-            } else render();
-        }
-
-        function openForm(p) {
-            $('mTitle').textContent = p ? 'Edit Promosi' : 'Tambah Promosi';
-            $('slotModal').append(F);
-            fill(p);
-            modal('mForm').show()
-        }
-        $('mForm').addEventListener('hidden.bs.modal', () => {
-            place();
-            side()
-        });
-
-        function side() {
-            const p = find(curId);
-            if (!p || view != 'edit') return;
-            const n = read();
-            $('subtitle').textContent = `${p.nama} · ${code(p)} · ${p.kantin}`;
-            $('now').textContent = p.kuota;
-            const label = {
-                nama: 'Nama',
-                kantin: 'Kantin',
-                kategori: 'Kategori',
-                deskripsi: 'Deskripsi',
-                jenis: 'Jenis diskon',
-                nilai: 'Besar diskon',
-                harga: 'Harga normal',
-                kuota: 'Kuota',
-                mulai: 'Mulai',
-                selesai: 'Selesai',
-                img: 'Gambar'
-            };
-            $('changes').innerHTML = Object.keys(label).filter(k => n[k] !== p[k]).map(k =>
-                `<div class="kv change-row"><span>${label[k]}</span><b>${k=='img'?'Diubah':esc(n[k])}</b></div>`).join(
-                '') || '<p class="muted m-0">Belum ada perubahan.</p>';
-            $('preview').innerHTML =
-                `${thumb(n.img,'banner')}<h2 class="mt-2">${esc(n.nama)} (Promo ${disc(n)})</h2><p class="muted">${n.kantin} · ${rp(final(n))} <s>${rp(n.harga)}</s> · ${n.kuota>0?'Tersedia':'Habis'}</p>`;
-            $('log').innerHTML = '<p class="muted m-0">Riwayat perubahan belum tersedia.</p>';
-        }
-
-        F.onsubmit = e => {
-            const o = read();
-            E.nilai.setCustomValidity(o.nilai > (o.jenis == 'persen' ? 100 : o.harga) ? 'x' : '');
-            E.selesai.setCustomValidity(o.selesai < o.mulai ? 'x' : '');
-            if (!o.nama.trim() || !F.checkValidity()) {
-                e.preventDefault();
-                F.classList.add('was-validated');
-                toast('Periksa nama, nilai diskon, dan tanggal sebelum menyimpan.', false)
-            }
-        };
-        F.oninput = () => {
-            E.nilai.setCustomValidity('');
-            E.selesai.setCustomValidity('');
-            side()
-        };
-        $('cancel').onclick = () => {
-            if ($('slotModal').contains(F)) modal('mForm').hide();
-            else if (view == 'edit') show('list');
-            else fill(null)
-        };
-        $('file').onchange = e => {
-            const f = e.target.files[0];
-            if (!f) return;
-            if (!/^image\/(png|jpeg)$/.test(f.type) || f.size > 2 * 1024 * 1024) {
-                e.target.value = '';
-                return toast('Gambar harus JPG/PNG, maksimal 2 MB', false)
-            }
-            const r = new FileReader();
-            r.onload = () => {
-                setImg(r.result);
-                side()
-            };
-            r.readAsDataURL(f)
-        };
-        $('noImg').onclick = () => {
-            setImg('');
-            side()
-        };
-
-        function quota() {
-            const p = find(curId),
-                v = $('amount').value;
+        function editPromo(id) {
+            const p = promotions.find(x => x.id === id);
             if (!p) return;
-            const n = v === '' ? p.kuota : Math.max(0, mode == 'add' ? p.kuota + +v : mode == 'sub' ? p.kuota - v : +v);
-            E.kuota.value = n;
-            $('result').textContent = 'Kuota menjadi ' + n;
-            side()
+            document.getElementById('promoFormTitle').textContent = 'Edit Promosi';
+            document.getElementById('promoForm').action = updateUrlTpl.replace('__ID__', p.id);
+            document.getElementById('promoMethod').value = 'PUT';
+            document.getElementById('promoCode').value = p.code;
+            document.getElementById('promoName').value = p.name;
+            document.getElementById('promoDesc').value = p.description || '';
+            document.getElementById('promoType').value = p.discount_type;
+            document.getElementById('promoValue').value = Math.round(p.discount_value);
+            document.getElementById('promoMin').value = Math.round(p.min_order_amount || 0);
+            document.getElementById('promoMax').value = p.max_discount !== null ? Math.round(p.max_discount) : '';
+            document.getElementById('promoStart').value = p.start_date;
+            document.getElementById('promoEnd').value = p.end_date;
+            document.getElementById('promoActive').checked = Boolean(p.is_active);
+            document.getElementById('promoSubmitBtn').textContent = 'Perbarui Promosi';
+            document.getElementById('promoCancelBtn').classList.remove('d-none');
         }
-        $('amount').oninput = quota;
-        $('adj').onclick = e => {
-            const b = e.target.closest('[data-m]');
-            if (!b) return;
-            mode = b.dataset.m;
-            $('adj').querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x == b));
-            quota()
-        };
 
-        $('list').onclick = e => {
-            const b = e.target.closest('[data-a]');
-            if (!b) return;
-            const p = find(+b.closest('.promo').dataset.id);
-            if (b.dataset.a == 'edit') {
-                curId = p.id;
-                openForm(p)
-            } else {
-                $('detail').innerHTML = thumb(p.img, 'banner') + [
-                    ['Kode', code(p)],
-                    ['Nama', esc(p.nama)],
-                    ['Kantin', p.kantin],
-                    ['Kategori', p.kategori],
-                    ['Deskripsi', esc(p.deskripsi || '-')],
-                    ['Diskon', disc(p)],
-                    ['Harga', `${rp(final(p))} <s>${rp(p.harga)}</s>`],
-                    ['Kuota', p.kuota],
-                    ['Periode', `${tgl(p.mulai)} – ${tgl(p.selesai)}`],
-                    ['Status', stPill(p)]
-                ].map(([a, b]) =>
-                    `<div class="kv"><span class="muted">${a}</span><span class="text-end">${b}</span></div>`).join(
-                    '');
-                modal('mDetail').show()
-            }
-        };
-        const refilter = () => {
-            page = 1;
-            render()
-        };
-        $('q').oninput = $('fk').onchange = $('fs').onchange = $('sort').onchange = refilter;
-        $('kantin').onclick = e => {
-            const b = e.target.closest('[data-k]');
-            if (b) {
-                kantin = b.dataset.k;
-                refilter()
-            }
-        };
-        $('reset').onclick = () => {
-            $('q').value = $('fk').value = $('fs').value = kantin = '';
-            refilter()
-        };
-        $('pages').onclick = e => {
-            const b = e.target.closest('[data-p]');
-            if (b) {
-                page = +b.dataset.p;
-                render()
-            }
-        };
-        $('add').onclick = () => openForm(null);
-        $('tabList').onclick = () => show('list');
-        $('tabEdit').onclick = () => show('edit');
-        $('ekspor').onclick = () => {
-            const csv = ['kode,nama,kantin,diskon,mulai,selesai,status', ...filtered().map(p => [code(p), p.nama, p
-                .kantin, disc(p), p.mulai, p.selesai, status(p)
-            ].map(v => `"${String(v).replace(/"/g,'""')}"`).join(','))].join('\n');
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(new Blob([csv], {
-                type: 'text/csv'
-            }));
-            a.download = 'promosi.csv';
-            a.click();
-            toast('Data promosi diekspor')
-        };
-        show('list');
+        function resetPromoForm() {
+            document.getElementById('promoFormTitle').textContent = 'Tambah Promosi';
+            document.getElementById('promoForm').action = storeUrl;
+            document.getElementById('promoMethod').value = 'POST';
+            document.getElementById('promoForm').reset();
+            document.getElementById('promoActive').checked = true;
+            document.getElementById('promoSubmitBtn').textContent = 'Simpan Promosi';
+            document.getElementById('promoCancelBtn').classList.add('d-none');
+        }
+
+        function deletePromo(id) {
+            if (!confirm('Hapus / nonaktifkan promosi ini?')) return;
+            const form = document.getElementById('promoDeleteForm');
+            form.action = deleteUrlTpl.replace('__ID__', id);
+            form.submit();
+        }
+
+        document.getElementById('q').addEventListener('input', renderPromos);
+        document.getElementById('fs').addEventListener('change', renderPromos);
+        document.getElementById('sort').addEventListener('change', renderPromos);
+        renderPromos();
     </script>
 </body>
 

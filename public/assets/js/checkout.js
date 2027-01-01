@@ -7,9 +7,10 @@ document.addEventListener('qty:change', () => {
     const total = document.querySelector('[data-total]');
     if (!sub || !total) return;
 
-    const angka = Number(sub.textContent.replace(/\D/g, ''));
-    const biaya = Number(total.dataset.fee || 0);
-    total.textContent = fmtRupiah(angka + biaya);
+    const angka  = Number(sub.textContent.replace(/\D/g, ''));
+    const biaya  = Number(total.dataset.fee || 0);
+    const diskon = Number(total.dataset.discountAmount || 0);
+    total.textContent = fmtRupiah(Math.max(0, angka - diskon) + biaya);
 });
 
 // 2) QRIS: hitung mundur dari waktu kedaluwarsa yang dikirim BE.

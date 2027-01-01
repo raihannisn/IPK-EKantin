@@ -424,74 +424,78 @@
         $cashierSummary = $cashierSummary ?? [];
         $pendingOrders = $pendingOrders ?? collect();
         $recentActivities = $recentActivities ?? collect();
-        $canteenName = $canteenName ?? null;
+        $canteenName = $canteenName ?? 'Kantin Info Perut Kenyang';
+        $roleName = auth()->user()?->role?->name ?? 'Kasir';
     @endphp
     <header class="top">
-        <a class="logo" href="{{ url('/cashier/dashboard') }}"><img src="{{ asset('assets/logos/logo-ipk.png') }}"
+        <a class="logo" href="{{ route('cashier.dashboard') }}"><img src="{{ asset('assets/logos/logo-ipk.png') }}"
                 alt="IPK" onerror="this.replaceWith('IPK')"><small>Info Perut<br>Kenyang Kamu!</small></a>
-        <nav class="d-none d-lg-flex"><a class="on" href="{{ url('/cashier/dashboard') }}">Dashboard</a><a
-                class="" href="{{ url('/cashier/pesanan') }}">Pesanan Masuk</a><a class=""
-                href="{{ url('/cashier/riwayat') }}">Riwayat Pesanan</a></nav>
+        <nav class="d-none d-lg-flex">
+            <a class="on" href="{{ route('cashier.dashboard') }}">Dashboard</a>
+            <a href="{{ route('cashier.orders') }}">Pesanan Masuk</a>
+            <a href="{{ route('cashier.history') }}">Riwayat Pesanan</a>
+        </nav>
         <button class="user" data-bs-toggle="offcanvas" data-bs-target="#side" aria-label="Buka menu"><b>☰</b><span
-                class="d-none d-sm-block">{{ auth()->user()?->name ?? 'Nama akun belum tersedia' }}<small>{{ auth()->user()?->role ?? 'Peran belum tersedia' }}</small></span><i></i></button>
+                class="d-none d-sm-block">{{ auth()->user()?->name ?? 'Nama akun' }}<small>{{ $roleName }}</small></span><i></i></button>
     </header>
     <aside class="offcanvas offcanvas-end" id="side" tabindex="-1">
         <div class="offcanvas-body d-flex flex-column text-center">
             <button class="btn-close ms-auto" data-bs-dismiss="offcanvas" aria-label="Tutup"></button>
             <div class="avatar"></div>
-            <b>{{ auth()->user()?->name ?? 'Nama akun belum tersedia' }}</b><small>{{ auth()->user()?->role ?? 'Peran belum tersedia' }}
-                · {{ $canteenName ?? 'Kantin belum ditentukan' }}</small>
-            <nav class="side"><a class="on" href="{{ url('/cashier/dashboard') }}">Dashboard<span>›</span></a><a
-                    class="" href="{{ url('/cashier/pesanan') }}">Pesanan Masuk<span>›</span></a><a
-                    class="" href="{{ url('/cashier/riwayat') }}">Riwayat Pesanan<span>›</span></a></nav>
-            <button class="btn btn-light text-danger rounded-pill mt-auto">Keluar</button><small class="mt-2">IPK ·
-                Info Perut Kenyang · v1.0</small>
+            <b>{{ auth()->user()?->name ?? 'Nama akun' }}</b><small>{{ $roleName }} · {{ $canteenName }}</small>
+            <nav class="side">
+                <a class="on" href="{{ route('cashier.dashboard') }}">Dashboard<span>›</span></a>
+                <a href="{{ route('cashier.orders') }}">Pesanan Masuk<span>›</span></a>
+                <a href="{{ route('cashier.history') }}">Riwayat Pesanan<span>›</span></a>
+            </nav>
+            <form method="POST" action="{{ route('logout') }}" class="mt-auto">
+                @csrf
+                <button type="submit" class="btn btn-light text-danger rounded-pill w-100">Keluar</button>
+            </form>
+            <small class="mt-2">IPK · Info Perut Kenyang · v1.0</small>
         </div>
     </aside>
     <main class="container-xl py-4">
-        <h1>{{ $canteenName ?? 'Kantin belum ditentukan' }}</h1>
+        @if (session('success'))
+            <div class="alert alert-success rounded-4 py-2 px-3">{{ session('success') }}</div>
+        @endif
+        @if ($errors->any())
+            <div class="alert alert-danger rounded-4 py-2 px-3">{{ $errors->first() }}</div>
+        @endif
+
+        <h1>{{ $canteenName }}</h1>
         <div class="row g-3 mb-4">
             <div class="col-6 col-lg-3">
-                <div class="box h-100">Menunggu
-                    konfirmasi<strong>{{ data_get($cashierSummary, 'pending_count', 'Belum tersedia') }}</strong></div>
+                <div class="box h-100">Menunggu konfirmasi<strong>{{ data_get($cashierSummary, 'pending_count', 0) }}</strong></div>
             </div>
             <div class="col-6 col-lg-3">
-                <div class="box h-100">Sudah
-                    lunas<strong>{{ data_get($cashierSummary, 'paid_count', 'Belum tersedia') }}</strong></div>
+                <div class="box h-100">Lunas hari ini<strong>{{ data_get($cashierSummary, 'paid_count', 0) }}</strong></div>
             </div>
             <div class="col-6 col-lg-3">
-                <div class="box h-100">Pendapatan hari
-                    ini<strong>{{ data_get($cashierSummary, 'revenue_formatted', 'Belum tersedia') }}</strong></div>
+                <div class="box h-100">Pendapatan hari ini<strong>{{ data_get($cashierSummary, 'revenue_formatted', 'Rp0') }}</strong></div>
             </div>
             <div class="col-6 col-lg-3">
-                <div class="box h-100">
-                    Dibatalkan<strong>{{ data_get($cashierSummary, 'cancelled_count', 'Belum tersedia') }}</strong>
-                </div>
+                <div class="box h-100">Dibatalkan hari ini<strong>{{ data_get($cashierSummary, 'cancelled_count', 0) }}</strong></div>
             </div>
         </div>
         <div class="d-flex justify-content-between align-items-center mb-2">
-            <h2>Menunggu Pembayaran Tunai</h2><a href="{{ url('/cashier/pesanan') }}" class="small fw-semibold">Lihat
-                semua pesanan ›</a>
+            <h2>Menunggu Pembayaran Tunai</h2>
+            <a href="{{ route('cashier.orders', ['status' => 'pending']) }}" class="small fw-semibold">Lihat semua pesanan ›</a>
         </div>
         <ul class="history mb-4">
             @forelse ($pendingOrders as $order)
                 <li>
-                    <div><b>{{ data_get($order, 'code', 'Kode pesanan tidak tersedia') }} ·
-                            {{ data_get($order, 'customer.name', 'Pembeli tidak tersedia') }}</b>
-                        <small>{{ data_get($order, 'pending_since', 'Waktu menunggu tidak tersedia') }} ·
-                            {{ data_get($order, 'payment_method_label', 'Metode bayar tidak tersedia') }}</small>
+                    <div><b>{{ data_get($order, 'code') }} · {{ data_get($order, 'customer.name') }}</b>
+                        <small>{{ data_get($order, 'pending_since') }} · {{ data_get($order, 'payment_method_label') }}</small>
                     </div>
                     <div class="ms-auto d-flex align-items-center gap-2 flex-wrap justify-content-end">
-                        <b>{{ data_get($order, 'total_formatted', 'Total tidak tersedia') }}</b>
-                        <span class="pill wait">{{ data_get($order, 'status_label', 'Status tidak tersedia') }}</span>
-                        <a href="{{ url('/cashier/pesanan/' . data_get($order, 'id')) }}" class="btn-main">Lihat
-                            pesanan</a>
+                        <b>{{ data_get($order, 'total_formatted') }}</b>
+                        <span class="pill wait">{{ data_get($order, 'status_label') }}</span>
+                        <a href="{{ route('cashier.orders.show', data_get($order, 'id')) }}" class="btn-main">Lihat pesanan</a>
                     </div>
                 </li>
             @empty
-                <li>
-                    <div class="muted text-center p-3">Belum ada pesanan menunggu pembayaran.</div>
-                </li>
+                <li><div class="muted text-center p-3 w-100">Belum ada pesanan menunggu pembayaran tunai.</div></li>
             @endforelse
         </ul>
         <div class="row g-3">
@@ -500,11 +504,11 @@
                     <h2>Aktivitas Terakhir</h2>
                     @forelse ($recentActivities as $activity)
                         <p class="mb-1">
-                            <small>{{ data_get($activity, 'created_at_formatted', 'Waktu tidak tersedia') }}</small>
-                            {{ data_get($activity, 'description', 'Aktivitas tidak tersedia') }}
+                            <small>{{ data_get($activity, 'created_at_formatted') }}</small>
+                            {{ data_get($activity, 'description') }}
                         </p>
                     @empty
-                        <p class="muted mb-0">Belum ada aktivitas.</p>
+                        <p class="muted mb-0">Belum ada aktivitas pembayaran.</p>
                     @endforelse
                 </div>
             </div>

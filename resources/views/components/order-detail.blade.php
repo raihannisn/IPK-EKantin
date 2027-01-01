@@ -1,4 +1,4 @@
-@props(['code' => null, 'items' => [], 'total' => 0, 'fee' => 0])
+@props(['code' => null, 'items' => [], 'total' => 0, 'fee' => 0, 'discount' => 0])
 
 <section {{ $attributes->class('detail-ipk') }}>
     <h2 class="detail-ipk__title">Detail pesanan</h2>
@@ -13,6 +13,13 @@
             <span>Rp{{ number_format($i['harga'] * $i['qty'], 0, ',', '.') }}</span>
         </div>
     @endforeach
+
+    @if ($discount > 0)
+        <div class="detail-ipk__row">
+            <span>Diskon promo</span>
+            <span class="text-success">-Rp{{ number_format($discount, 0, ',', '.') }}</span>
+        </div>
+    @endif
 
     @if ($fee > 0)
         <div class="detail-ipk__row"><span>Biaya layanan</span><span>Rp{{ number_format($fee, 0, ',', '.') }}</span></div>

@@ -422,76 +422,228 @@
 <body>
     @php
         $users = $users ?? collect();
+        $roles = $roles ?? collect();
+        $roleName = auth()->user()?->role?->name ?? 'Admin';
     @endphp
     <header class="top">
-        <a class="logo" href="{{ url('/admin/dashboard') }}"><img src="{{ asset('assets/logos/logo-ipk.png') }}"
+        <a class="logo" href="{{ route('admin.dashboard') }}"><img src="{{ asset('assets/logos/logo-ipk.png') }}"
                 alt="IPK" onerror="this.replaceWith('IPK')"><small>Info Perut<br>Kenyang Kamu!</small></a>
-        <nav class="d-none d-lg-flex"><a class="" href="{{ url('/admin/dashboard') }}">Dashboard</a><a
-                class="" href="{{ url('/admin/analisis') }}">Analisis</a><a class=""
-                href="{{ url('/admin/produk') }}">Produk</a><a class="on"
-                href="{{ url('/admin/pengguna') }}">Pengguna</a><a class=""
-                href="{{ url('/admin/promosi') }}">Promosi</a><a class=""
-                href="{{ url('/admin/riwayat') }}">Riwayat</a></nav>
+        <nav class="d-none d-lg-flex">
+            <a href="{{ route('admin.dashboard') }}">Dashboard</a>
+            <a href="{{ route('admin.analytics') }}">Analisis</a>
+            <a href="{{ route('admin.products.index') }}">Produk</a>
+            <a class="on" href="{{ route('admin.users.index') }}">Pengguna</a>
+            <a href="{{ route('admin.promotions.index') }}">Promosi</a>
+            <a href="{{ route('admin.history') }}">Riwayat</a>
+        </nav>
         <button class="user" data-bs-toggle="offcanvas" data-bs-target="#side" aria-label="Buka menu"><b>☰</b><span
-                class="d-none d-sm-block">{{ auth()->user()?->name ?? 'Nama akun belum tersedia' }}<small>{{ auth()->user()?->role ?? 'Peran belum tersedia' }}</small></span><i></i></button>
+                class="d-none d-sm-block">{{ auth()->user()?->name ?? 'Admin' }}<small>{{ $roleName }}</small></span><i></i></button>
     </header>
     <aside class="offcanvas offcanvas-end" id="side" tabindex="-1">
         <div class="offcanvas-body d-flex flex-column text-center">
             <button class="btn-close ms-auto" data-bs-dismiss="offcanvas" aria-label="Tutup"></button>
             <div class="avatar"></div>
-            <b>{{ auth()->user()?->name ?? 'Nama akun belum tersedia' }}</b><small>{{ auth()->user()?->role ?? 'Peran belum tersedia' }}</small>
-            <nav class="side"><a class="" href="{{ url('/admin/dashboard') }}">Dashboard<span>›</span></a><a
-                    class="" href="{{ url('/admin/analisis') }}">Analisis<span>›</span></a><a class=""
-                    href="{{ url('/admin/produk') }}">Produk<span>›</span></a><a class="on"
-                    href="{{ url('/admin/pengguna') }}">Pengguna<span>›</span></a><a class=""
-                    href="{{ url('/admin/promosi') }}">Promosi<span>›</span></a><a class=""
-                    href="{{ url('/admin/riwayat') }}">Riwayat<span>›</span></a></nav>
-            <button class="btn btn-light text-danger rounded-pill mt-auto">Keluar</button><small class="mt-2">IPK ·
-                Info Perut Kenyang · v1.0</small>
+            <b>{{ auth()->user()?->name ?? 'Admin' }}</b><small>{{ $roleName }}</small>
+            <nav class="side">
+                <a href="{{ route('admin.dashboard') }}">Dashboard<span>›</span></a>
+                <a href="{{ route('admin.analytics') }}">Analisis<span>›</span></a>
+                <a href="{{ route('admin.products.index') }}">Produk<span>›</span></a>
+                <a class="on" href="{{ route('admin.users.index') }}">Pengguna<span>›</span></a>
+                <a href="{{ route('admin.promotions.index') }}">Promosi<span>›</span></a>
+                <a href="{{ route('admin.history') }}">Riwayat<span>›</span></a>
+            </nav>
+            <form method="POST" action="{{ route('logout') }}" class="mt-auto">
+                @csrf
+                <button type="submit" class="btn btn-light text-danger rounded-pill w-100">Keluar</button>
+            </form>
+            <small class="mt-2">IPK · Info Perut Kenyang · v1.0</small>
         </div>
     </aside>
     <main class="container-xl py-4">
-        <h1>Pengguna</h1>
-        <p class="muted">Daftar akun yang dikelola aplikasi.</p>
-        <form method="GET" action="{{ url('/admin/pengguna') }}" class="row g-2 mb-3">
-            <div class="col-md-8">
-                <label class="visually-hidden" for="userSearch">Cari nama atau email</label>
-                <input id="userSearch" name="q" value="{{ request('q') }}" class="form-control rounded-pill"
-                    placeholder="Cari nama atau email">
-            </div>
-            <div class="col-md-3">
-                <label class="visually-hidden" for="userRole">Filter berdasarkan peran</label>
-                <select id="userRole" name="role" class="form-select rounded-pill">
-                    <option value="">Semua peran</option>
-                    @foreach (['buyer' => 'Pembeli', 'cashier' => 'Kasir', 'kitchen' => 'Petugas dapur', 'admin' => 'Admin'] as $role => $label)
-                        <option value="{{ $role }}" @selected(request('role') === $role)>{{ $label }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="col-md-1"><button class="btn-main w-100" type="submit">Cari</button></div>
-        </form>
-        <ul class="history">
-            @forelse ($users as $user)
-                <li>
-                    <div><b>{{ data_get($user, 'name', 'Nama belum tersedia') }}</b>
-                        <small>{{ data_get($user, 'email', 'Email belum tersedia') }}</small>
-                    </div>
-                    <div class="ms-auto d-flex align-items-center gap-2 flex-wrap justify-content-end">
-                        <span>{{ data_get($user, 'role_label', 'Peran belum tersedia') }}</span>
-                        <span class="pill done">{{ data_get($user, 'status_label', 'Status belum tersedia') }}</span>
-                    </div>
-                </li>
-            @empty
-                <li>
-                    <div class="muted text-center p-3">Belum ada data pengguna untuk ditampilkan.</div>
-                </li>
-            @endforelse
-        </ul>
-        @if (method_exists($users, 'links'))
-            {{ $users->withQueryString()->links() }}
+        @if (session('success'))
+            <div class="alert alert-success rounded-4 py-2 px-3">{{ session('success') }}</div>
         @endif
+        @if ($errors->any())
+            <div class="alert alert-danger rounded-4 py-2 px-3">{{ $errors->first() }}</div>
+        @endif
+
+        <div class="row g-3">
+            <div class="col-lg-8">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                    <h1 class="m-0">Pengguna</h1>
+                    <a href="{{ route('admin.master.csv.users.export') }}" class="btn btn-light rounded-pill btn-sm">Ekspor CSV</a>
+                </div>
+                <p class="muted">Daftar akun yang dikelola aplikasi.</p>
+                <form method="GET" action="{{ route('admin.users.index') }}" class="row g-2 mb-3">
+                    <div class="col-md-7">
+                        <label class="visually-hidden" for="userSearch">Cari nama atau email</label>
+                        <input id="userSearch" name="q" value="{{ request('q') }}" class="form-control rounded-pill"
+                            placeholder="Cari nama, username, atau email">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="visually-hidden" for="userRole">Filter peran</label>
+                        <select id="userRole" name="role" class="form-select rounded-pill">
+                            <option value="">Semua peran</option>
+                            @foreach (['pembeli' => 'Pembeli', 'kasir' => 'Kasir', 'dapur' => 'Petugas Dapur', 'admin' => 'Admin'] as $slug => $label)
+                                <option value="{{ $slug }}" @selected(request('role') === $slug)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-grid"><button class="btn-main" type="submit">Cari</button></div>
+                </form>
+                <ul class="history mb-3">
+                    @forelse ($users as $user)
+                        <li>
+                            <div>
+                                <b>{{ $user['name'] }}</b>
+                                <small>{{ '@' . $user['username'] }} · {{ $user['email'] }}</small>
+                            </div>
+                            <div class="ms-auto d-flex align-items-center gap-2 flex-wrap justify-content-end">
+                                <span>{{ $user['role_label'] }}</span>
+                                <span class="pill {{ $user['pill_class'] }}">{{ $user['status_label'] }}</span>
+                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill"
+                                    data-id="{{ $user['id'] }}"
+                                    data-name="{{ $user['name'] }}"
+                                    data-username="{{ $user['username'] }}"
+                                    data-email="{{ $user['email'] }}"
+                                    data-role-id="{{ $user['role_id'] }}"
+                                    data-is-self="{{ $user['is_self'] ? '1' : '0' }}"
+                                    onclick="editUser(this)">Edit</button>
+                                @if (! $user['is_self'])
+                                    <form method="POST" action="{{ route('admin.users.toggle', $user['id']) }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill">
+                                            {{ $user['is_active'] ? 'Nonaktifkan' : 'Aktifkan' }}
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
+                        </li>
+                    @empty
+                        <li><div class="muted text-center p-3 w-100">Belum ada data pengguna.</div></li>
+                    @endforelse
+                </ul>
+                @if (method_exists($users, 'links'))
+                    {{ $users->withQueryString()->links() }}
+                @endif
+            </div>
+            <div class="col-lg-4">
+                <div class="box">
+                    <h2>Tambah Pengguna</h2>
+                    <form method="POST" action="{{ route('admin.users.store') }}">
+                        @csrf
+                        <label class="d-block mb-2">Nama lengkap
+                            <input name="name" value="{{ old('name') }}" class="form-control" required>
+                        </label>
+                        <label class="d-block mb-2">Username
+                            <input name="username" value="{{ old('username') }}" class="form-control" required>
+                        </label>
+                        <label class="d-block mb-2">Email
+                            <input name="email" type="email" value="{{ old('email') }}" class="form-control" required>
+                        </label>
+                        <label class="d-block mb-2">No. Telepon
+                            <input name="phone" value="{{ old('phone') }}" class="form-control">
+                        </label>
+                        <label class="d-block mb-2">Peran
+                            <select name="role_id" class="form-select" required>
+                                <option value="">Pilih peran</option>
+                                @foreach ($roles as $role)
+                                    <option value="{{ $role->id }}" @selected(old('role_id') == $role->id)>{{ $role->name }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <label class="d-block mb-2">Password (min. 8 karakter)
+                            <input name="password" type="password" class="form-control" minlength="8" required>
+                        </label>
+                        <button class="act" type="submit">Simpan Pengguna</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" id="userEditModal" tabindex="-1" aria-labelledby="userEditTitle" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content rounded-4">
+                    <form id="userEditForm" method="POST" action="{{ route('admin.users.update', '__ID__') }}">
+                        @csrf
+                        @method('PUT')
+                        <input type="hidden" name="user_edit" value="1">
+                        <input type="hidden" name="user_edit_id" id="userEditId" value="{{ old('user_edit_id') }}">
+                        <input type="hidden" name="user_is_self" id="userEditIsSelf" value="{{ old('user_is_self', '0') }}">
+                        <input type="hidden" name="role_id" id="userEditRoleId" value="{{ old('role_id') }}">
+                        <div class="modal-header">
+                            <h2 class="modal-title" id="userEditTitle">Edit Pengguna</h2>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                        </div>
+                        <div class="modal-body">
+                            <label for="userEditName" class="d-block mb-2">Nama lengkap
+                                <input id="userEditName" name="name" value="{{ old('name') }}" class="form-control" required>
+                            </label>
+                            <label for="userEditUsername" class="d-block mb-2">Username
+                                <input id="userEditUsername" name="username" value="{{ old('username') }}" class="form-control" required>
+                            </label>
+                            <label for="userEditEmail" class="d-block mb-2">Email
+                                <input id="userEditEmail" name="email" type="email" value="{{ old('email') }}" class="form-control" required>
+                            </label>
+                            <label for="userEditRoleSelect" class="d-block mb-2">Peran
+                                <select id="userEditRoleSelect" class="form-select" required>
+                                    @foreach ($roles as $role)
+                                        <option value="{{ $role->id }}" @selected(old('role_id') == $role->id)>{{ $role->name }}</option>
+                                    @endforeach
+                                </select>
+                            </label>
+                            <label for="userEditPassword" class="d-block mb-2">Ubah Password (opsional)
+                                <input id="userEditPassword" name="password" type="password" class="form-control"
+                                    minlength="8" autocomplete="new-password" placeholder="Kosongkan jika tidak diubah">
+                            </label>
+                            <small id="userEditSelfNote" class="muted d-none">
+                                Role akun Anda dikunci agar tidak berubah tanpa sengaja.
+                            </small>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Batal</button>
+                            <button type="submit" class="btn-main">Simpan Perubahan</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
     </main>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const userEditUrlTemplate = @json(route('admin.users.update', '__ID__'));
+        const userEditModal = new bootstrap.Modal(document.getElementById('userEditModal'));
+        const userEditRoleSelect = document.getElementById('userEditRoleSelect');
+
+        userEditRoleSelect.addEventListener('change', function () {
+            document.getElementById('userEditRoleId').value = this.value;
+        });
+
+        function editUser(button) {
+            const user = button.dataset;
+            const isSelf = user.isSelf === '1';
+
+            document.getElementById('userEditForm').action = userEditUrlTemplate.replace('__ID__', user.id);
+            document.getElementById('userEditId').value = user.id;
+            document.getElementById('userEditName').value = user.name;
+            document.getElementById('userEditUsername').value = user.username;
+            document.getElementById('userEditEmail').value = user.email;
+            document.getElementById('userEditPassword').value = '';
+            document.getElementById('userEditRoleId').value = user.roleId;
+            userEditRoleSelect.value = user.roleId;
+            userEditRoleSelect.disabled = isSelf;
+            document.getElementById('userEditIsSelf').value = isSelf ? '1' : '0';
+            document.getElementById('userEditSelfNote').classList.toggle('d-none', !isSelf);
+            userEditModal.show();
+        }
+
+        @if ($errors->any() && old('user_edit'))
+            document.getElementById('userEditForm').action = userEditUrlTemplate.replace('__ID__', @json(old('user_edit_id')));
+            userEditModal.show();
+            userEditRoleSelect.disabled = @json(old('user_is_self') === '1');
+            document.getElementById('userEditSelfNote').classList.toggle('d-none', !userEditRoleSelect.disabled);
+        @endif
+    </script>
 </body>
 
 </html>

@@ -422,62 +422,71 @@
 <body>
     @php
         $orders = $orders ?? collect();
-        $canteenName = $canteenName ?? null;
+        $canteenName = $canteenName ?? 'Kantin Info Perut Kenyang';
+        $roleName = auth()->user()?->role?->name ?? 'Kasir';
     @endphp
     <header class="top">
-        <a class="logo" href="{{ url('/cashier/dashboard') }}"><img src="{{ asset('assets/logos/logo-ipk.png') }}"
+        <a class="logo" href="{{ route('cashier.dashboard') }}"><img src="{{ asset('assets/logos/logo-ipk.png') }}"
                 alt="IPK" onerror="this.replaceWith('IPK')"><small>Info Perut<br>Kenyang Kamu!</small></a>
-        <nav class="d-none d-lg-flex"><a class="" href="{{ url('/cashier/dashboard') }}">Dashboard</a><a
-                class="" href="{{ url('/cashier/pesanan') }}">Pesanan Masuk</a><a class="on"
-                href="{{ url('/cashier/riwayat') }}">Riwayat Pesanan</a></nav>
+        <nav class="d-none d-lg-flex">
+            <a href="{{ route('cashier.dashboard') }}">Dashboard</a>
+            <a href="{{ route('cashier.orders') }}">Pesanan Masuk</a>
+            <a class="on" href="{{ route('cashier.history') }}">Riwayat Pesanan</a>
+        </nav>
         <button class="user" data-bs-toggle="offcanvas" data-bs-target="#side" aria-label="Buka menu"><b>☰</b><span
-                class="d-none d-sm-block">{{ auth()->user()?->name ?? 'Nama akun belum tersedia' }}<small>{{ auth()->user()?->role ?? 'Peran belum tersedia' }}</small></span><i></i></button>
+                class="d-none d-sm-block">{{ auth()->user()?->name ?? 'Nama akun' }}<small>{{ $roleName }}</small></span><i></i></button>
     </header>
     <aside class="offcanvas offcanvas-end" id="side" tabindex="-1">
         <div class="offcanvas-body d-flex flex-column text-center">
             <button class="btn-close ms-auto" data-bs-dismiss="offcanvas" aria-label="Tutup"></button>
             <div class="avatar"></div>
-            <b>{{ auth()->user()?->name ?? 'Nama akun belum tersedia' }}</b><small>{{ auth()->user()?->role ?? 'Peran belum tersedia' }}
-                · {{ $canteenName ?? 'Kantin belum ditentukan' }}</small>
-            <nav class="side"><a class="" href="{{ url('/cashier/dashboard') }}">Dashboard<span>›</span></a><a
-                    class="" href="{{ url('/cashier/pesanan') }}">Pesanan Masuk<span>›</span></a><a
-                    class="on" href="{{ url('/cashier/riwayat') }}">Riwayat Pesanan<span>›</span></a></nav>
-            <button class="btn btn-light text-danger rounded-pill mt-auto">Keluar</button><small class="mt-2">IPK ·
-                Info Perut Kenyang · v1.0</small>
+            <b>{{ auth()->user()?->name ?? 'Nama akun' }}</b><small>{{ $roleName }} · {{ $canteenName }}</small>
+            <nav class="side">
+                <a href="{{ route('cashier.dashboard') }}">Dashboard<span>›</span></a>
+                <a href="{{ route('cashier.orders') }}">Pesanan Masuk<span>›</span></a>
+                <a class="on" href="{{ route('cashier.history') }}">Riwayat Pesanan<span>›</span></a>
+            </nav>
+            <form method="POST" action="{{ route('logout') }}" class="mt-auto">
+                @csrf
+                <button type="submit" class="btn btn-light text-danger rounded-pill w-100">Keluar</button>
+            </form>
+            <small class="mt-2">IPK · Info Perut Kenyang · v1.0</small>
         </div>
     </aside>
     <main class="container-xl py-4">
         <h1>Riwayat Pesanan</h1>
-        <p class="muted">Riwayat pesanan {{ $canteenName ?? 'kantin yang ditugaskan' }}.</p>
-        <form method="GET" action="{{ url('/cashier/riwayat') }}" class="mb-3">
+        <p class="muted">Riwayat seluruh transaksi di {{ $canteenName }}.</p>
+        <form method="GET" action="{{ route('cashier.history') }}" class="mb-3">
             <label class="visually-hidden" for="orderSearch">Cari nomor pesanan atau nama pembeli</label>
             <input id="orderSearch" name="q" value="{{ request('q') }}" class="form-control rounded-pill"
-                placeholder="Cari nomor pesanan atau nama pembeli">
+                placeholder="Cari nomor pesanan atau nama pembeli lalu tekan Enter">
         </form>
         <ul class="history mb-3">
             @forelse ($orders as $order)
                 <li>
-                    <div><b>{{ data_get($order, 'code', 'Kode pesanan tidak tersedia') }} ·
-                            {{ data_get($order, 'customer.name', 'Pembeli tidak tersedia') }}</b>
-                        <small>{{ data_get($order, 'payment_method_label', 'Metode bayar tidak tersedia') }} ·
-                            {{ data_get($order, 'created_at_formatted', 'Waktu tidak tersedia') }}</small>
+                    <div><b>{{ data_get($order, 'code') }} · {{ data_get($order, 'customer.name') }}</b>
+                        <small>{{ data_get($order, 'payment_method_label') }} · {{ data_get($order, 'created_at_formatted') }}</small>
                     </div>
-                    <div class="ms-auto d-flex align-items-center gap-2">
-                        <b>{{ data_get($order, 'total_formatted', 'Total tidak tersedia') }}</b>
-                        <span class="pill done">{{ data_get($order, 'status_label', 'Status tidak tersedia') }}</span>
-                        <a href="{{ url('/cashier/pesanan/' . data_get($order, 'id') . '/struk') }}"
-                            class="btn btn-sm btn-outline-secondary rounded-pill">Struk</a>
+                    <div class="ms-auto d-flex align-items-center gap-2 flex-wrap justify-content-end">
+                        <b>{{ data_get($order, 'total_formatted') }}</b>
+                        <span class="pill {{ data_get($order, 'pill_class', 'done') }}">{{ data_get($order, 'status_label') }}</span>
+                        <a href="{{ route('cashier.orders.show', data_get($order, 'id')) }}"
+                            class="btn btn-sm btn-outline-secondary rounded-pill">Detail</a>
+                        @if (data_get($order, 'is_paid'))
+                            <a href="{{ route('cashier.orders.receipt', data_get($order, 'id')) }}"
+                                class="btn btn-sm btn-outline-secondary rounded-pill">Struk</a>
+                        @endif
                     </div>
                 </li>
             @empty
-                <li>
-                    <div class="muted text-center p-3">Belum ada riwayat pesanan.</div>
-                </li>
+                <li><div class="muted text-center p-3 w-100">Belum ada riwayat pesanan.</div></li>
             @endforelse
         </ul>
+        @if (method_exists($orders, 'links'))
+            {{ $orders->withQueryString()->links() }}
+        @endif
     </main>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script></script>
 </body>
 
 </html>

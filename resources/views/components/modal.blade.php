@@ -1,12 +1,16 @@
-@props(['id', 'title' => null, 'size' => null])   {{-- size: sm | lg --}}
+@props(['id' => null, 'name' => null, 'title' => null, 'size' => null, 'show' => false, 'focusable' => false])   {{-- size: sm | lg --}}
 
-<div class="modal fade modal-ipk" id="{{ $id }}" tabindex="-1" aria-hidden="true"
-     aria-labelledby="{{ $id }}Label">
+@php
+    $modalId = $id ?? $name ?? 'modal-' . uniqid();
+@endphp
+
+<div class="modal fade modal-ipk" id="{{ $modalId }}" tabindex="-1" aria-hidden="true"
+     aria-labelledby="{{ $modalId }}Label">
     <div class="modal-dialog modal-dialog-centered {{ $size ? 'modal-' . $size : '' }}">
         <div class="modal-content">
             @if ($title)
                 <div class="modal-header">
-                    <h5 class="modal-title" id="{{ $id }}Label">{{ $title }}</h5>
+                    <h5 class="modal-title" id="{{ $modalId }}Label">{{ $title }}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
             @endif

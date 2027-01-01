@@ -425,32 +425,40 @@
         $paymentStatuses = $paymentStatuses ?? collect();
         $topProducts = $topProducts ?? collect();
         $salesTrend = $salesTrend ?? null;
+        $roleName = auth()->user()?->role?->name ?? 'Admin';
     @endphp
     <header class="top">
-        <a class="logo" href="{{ url('/admin/dashboard') }}"><img src="{{ asset('assets/logos/logo-ipk.png') }}"
+        <a class="logo" href="{{ route('admin.dashboard') }}"><img src="{{ asset('assets/logos/logo-ipk.png') }}"
                 alt="IPK" onerror="this.replaceWith('IPK')"><small>Info Perut<br>Kenyang Kamu!</small></a>
-        <nav class="d-none d-lg-flex"><a class="" href="{{ url('/admin/dashboard') }}">Dashboard</a><a
-                class="on" href="{{ url('/admin/analisis') }}">Analisis</a><a class=""
-                href="{{ url('/admin/produk') }}">Produk</a><a class=""
-                href="{{ url('/admin/pengguna') }}">Pengguna</a><a class=""
-                href="{{ url('/admin/promosi') }}">Promosi</a><a class=""
-                href="{{ url('/admin/riwayat') }}">Riwayat</a></nav>
+        <nav class="d-none d-lg-flex">
+            <a href="{{ route('admin.dashboard') }}">Dashboard</a>
+            <a class="on" href="{{ route('admin.analytics') }}">Analisis</a>
+            <a href="{{ route('admin.products.index') }}">Produk</a>
+            <a href="{{ route('admin.users.index') }}">Pengguna</a>
+            <a href="{{ route('admin.promotions.index') }}">Promosi</a>
+            <a href="{{ route('admin.history') }}">Riwayat</a>
+        </nav>
         <button class="user" data-bs-toggle="offcanvas" data-bs-target="#side" aria-label="Buka menu"><b>☰</b><span
-                class="d-none d-sm-block">{{ auth()->user()?->name ?? 'Nama akun belum tersedia' }}<small>{{ auth()->user()?->role ?? 'Peran belum tersedia' }}</small></span><i></i></button>
+                class="d-none d-sm-block">{{ auth()->user()?->name ?? 'Admin' }}<small>{{ $roleName }}</small></span><i></i></button>
     </header>
     <aside class="offcanvas offcanvas-end" id="side" tabindex="-1">
         <div class="offcanvas-body d-flex flex-column text-center">
             <button class="btn-close ms-auto" data-bs-dismiss="offcanvas" aria-label="Tutup"></button>
             <div class="avatar"></div>
-            <b>{{ auth()->user()?->name ?? 'Nama akun belum tersedia' }}</b><small>{{ auth()->user()?->role ?? 'Peran belum tersedia' }}</small>
-            <nav class="side"><a class="" href="{{ url('/admin/dashboard') }}">Dashboard<span>›</span></a><a
-                    class="on" href="{{ url('/admin/analisis') }}">Analisis<span>›</span></a><a class=""
-                    href="{{ url('/admin/produk') }}">Produk<span>›</span></a><a class=""
-                    href="{{ url('/admin/pengguna') }}">Pengguna<span>›</span></a><a class=""
-                    href="{{ url('/admin/promosi') }}">Promosi<span>›</span></a><a class=""
-                    href="{{ url('/admin/riwayat') }}">Riwayat<span>›</span></a></nav>
-            <button class="btn btn-light text-danger rounded-pill mt-auto">Keluar</button><small class="mt-2">IPK ·
-                Info Perut Kenyang · v1.0</small>
+            <b>{{ auth()->user()?->name ?? 'Admin' }}</b><small>{{ $roleName }}</small>
+            <nav class="side">
+                <a href="{{ route('admin.dashboard') }}">Dashboard<span>›</span></a>
+                <a class="on" href="{{ route('admin.analytics') }}">Analisis<span>›</span></a>
+                <a href="{{ route('admin.products.index') }}">Produk<span>›</span></a>
+                <a href="{{ route('admin.users.index') }}">Pengguna<span>›</span></a>
+                <a href="{{ route('admin.promotions.index') }}">Promosi<span>›</span></a>
+                <a href="{{ route('admin.history') }}">Riwayat<span>›</span></a>
+            </nav>
+            <form method="POST" action="{{ route('logout') }}" class="mt-auto">
+                @csrf
+                <button type="submit" class="btn btn-light text-danger rounded-pill w-100">Keluar</button>
+            </form>
+            <small class="mt-2">IPK · Info Perut Kenyang · v1.0</small>
         </div>
     </aside>
     <main class="container-xl py-4">
@@ -459,28 +467,21 @@
             <div class="col-lg-8">
                 <div class="row g-3 mb-3">
                     <div class="col-6 col-lg-3">
-                        <div class="box h-100">
-                            Pendapatan<strong>{{ data_get($analytics, 'revenue_formatted', 'Belum tersedia') }}</strong>
-                        </div>
+                        <div class="box h-100">Pendapatan<strong>{{ data_get($analytics, 'revenue_formatted', 'Rp0') }}</strong></div>
                     </div>
                     <div class="col-6 col-lg-3">
-                        <div class="box h-100">
-                            Pesanan<strong>{{ data_get($analytics, 'orders_count', 'Belum tersedia') }}</strong></div>
+                        <div class="box h-100">Pesanan<strong>{{ data_get($analytics, 'orders_count', 0) }}</strong></div>
                     </div>
                     <div class="col-6 col-lg-3">
-                        <div class="box h-100">Rata-rata
-                            pesanan<strong>{{ data_get($analytics, 'average_order_formatted', 'Belum tersedia') }}</strong>
-                        </div>
+                        <div class="box h-100">Rata-rata pesanan<strong>{{ data_get($analytics, 'average_order_formatted', 'Rp0') }}</strong></div>
                     </div>
                     <div class="col-6 col-lg-3">
-                        <div class="box h-100">Pembayaran
-                            berhasil<strong>{{ data_get($analytics, 'payment_success_rate', 'Belum tersedia') }}</strong>
-                        </div>
+                        <div class="box h-100">Pembayaran berhasil<strong>{{ data_get($analytics, 'payment_success_rate', '0%') }}</strong></div>
                     </div>
                 </div>
                 <div class="box mb-3">
-                    <h2>Tren Pendapatan</h2>
-                    @if (!empty($salesTrend['labels']) && (!empty($salesTrend['current']) || !empty($salesTrend['previous'])))
+                    <h2>Tren Pendapatan (7 Hari vs 7 Hari Sebelumnya)</h2>
+                    @if (!empty($salesTrend['labels']))
                         <canvas id="g" height="120"></canvas>
                     @else
                         <p class="muted mb-0">Data tren pendapatan belum tersedia.</p>
@@ -491,29 +492,30 @@
                 <div class="box mb-3">
                     <h2>Metode dan Status Bayar</h2>
                     @forelse ($paymentStatuses as $payment)
-                        <div class="kv"><span
-                                class="pill done">{{ data_get($payment, 'label') }}</span><b>{{ data_get($payment, 'count') }}
-                                transaksi</b></div>
+                        <div class="kv">
+                            <span class="pill {{ data_get($payment, 'pill', 'done') }}">{{ data_get($payment, 'label') }}</span>
+                            <b>{{ data_get($payment, 'count') }} transaksi</b>
+                        </div>
                     @empty
-                        <p class="muted mb-0">Data status pembayaran belum tersedia.</p>
+                        <p class="muted mb-0">Belum ada transaksi.</p>
                     @endforelse
                 </div>
                 <div class="box mb-3">
                     <h2>Menu Terlaris!</h2>
                     @forelse ($topProducts as $product)
                         <div class="kv">
-                            <b>{{ data_get($product, 'name') }}</b><small>{{ data_get($product, 'sold_count') }}
-                                terjual</small>
+                            <b>{{ data_get($product, 'name') }}</b>
+                            <small>{{ data_get($product, 'sold_count') }} terjual</small>
                         </div>
                     @empty
-                        <p class="muted mb-0">Data menu terlaris belum tersedia.</p>
+                        <p class="muted mb-0">Belum ada penjualan menu.</p>
                     @endforelse
                 </div>
             </div>
         </div>
     </main>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    @if (!empty($salesTrend['labels']) && (!empty($salesTrend['current']) || !empty($salesTrend['previous'])))
+    @if (!empty($salesTrend['labels']))
         <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
         <script>
             new Chart(document.getElementById('g'), {
@@ -521,23 +523,19 @@
                 data: {
                     labels: @json($salesTrend['labels']),
                     datasets: [{
-                        label: 'Periode saat ini',
+                        label: '7 hari terakhir',
                         data: @json($salesTrend['current']),
-                        borderColor: '#c2410c'
+                        borderColor: '#c2410c',
+                        tension: 0.3
                     }, {
-                        label: 'Periode sebelumnya',
+                        label: '7 hari sebelumnya',
                         data: @json($salesTrend['previous']),
                         borderColor: '#f5b79a',
-                        borderDash: [6, 4]
+                        borderDash: [6, 4],
+                        tension: 0.3
                     }]
                 },
-                options: {
-                    scales: {
-                        y: {
-                            beginAtZero: true
-                        }
-                    }
-                }
+                options: { scales: { y: { beginAtZero: true } } }
             });
         </script>
     @endif
